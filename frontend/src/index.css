@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#F8F7F4] text-stone-900 font-sans antialiased min-h-screen selection:bg-[#9E1B1B] selection:text-white;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    touch-action: manipulation;
+  }
+
+  /* Tránh iOS tự động zoom khi chạm vào ô nhập liệu */
+  input, select, textarea {
+    font-size: 16px;
+  }
+}
+
+/* Khóa chọn văn bản và khóa kéo thả chuột khi xem tài liệu bảo mật */
+.secure-read-zone {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* Định dạng in ấn Giấy Chứng Nhận Điện Tử Chuẩn A4 Khổ Ngang */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-certificate, #printable-certificate * {
+    visibility: visible;
+  }
+  #printable-certificate {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
