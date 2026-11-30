@@ -238,6 +238,7 @@ export const LectureDetail: React.FC<LectureDetailProps> = ({
                 disablePictureInPicture
                 className="w-full h-full object-contain pointer-events-auto"
               />
+              )}
 
               {/* Cảnh báo khi người dùng cố tình tua */}
               {seekWarning && (
