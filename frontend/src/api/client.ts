@@ -187,6 +187,10 @@ export const api = {
   },
 
   // 6. Quản trị viên (Admin Dashboard)
+  async getAdminSubmissions(): Promise<any[]> {
+    return request<any[]>('/api/admin/submissions');
+  },
+
   async getAdminUsers(): Promise<any[]> {
     return request('/api/admin/users', { method: 'GET' });
   },

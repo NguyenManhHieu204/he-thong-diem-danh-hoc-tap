@@ -23,7 +23,8 @@ import {
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'word_exam' | 'exams_list' | 'users' | 'lectures'>('word_exam');
+  const [activeTab, setActiveTab] = useState<'word_exam' | 'exams_list' | 'users' | 'lectures' | 'results'>('word_exam');
+  const [submissions, setSubmissions] = useState<any[]>([]);
   const { showAlert, showConfirm, showPrompt } = useDialogStore();
 
   // Users state
@@ -268,6 +269,7 @@ export const AdminDashboard: React.FC = () => {
     try {
       const data = await api.getAdminUsers();
       setUsers(data);
+      api.getAdminSubmissions().then(setSubmissions).catch(() => {});
     } catch (err) {
       console.error(err);
     } finally {
@@ -552,6 +554,17 @@ export const AdminDashboard: React.FC = () => {
           >
             <BookOpen className="w-4 h-4" />
             <span>Bài giảng ({lectures.length})</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('results')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 ${
+              activeTab === 'results'
+                ? 'bg-party-red text-white shadow-md'
+                : 'text-slate-300 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <Award className="w-3.5 h-3.5" />
+            <span>Kết quả thi ({submissions.length})</span>
           </button>
         </div>
       </div>
@@ -1374,6 +1387,67 @@ export const AdminDashboard: React.FC = () => {
           </div>
         </div>
       )}
+      {/* TAB 5: KẾT QUẢ THI & ĐIỂM SỐ */}
+      {activeTab === 'results' && (
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-black text-slate-900">
+                Kết Quả Kiểm Tra ({submissions.length} lượt nộp bài)
+              </h2>
+              <p className="text-xs text-slate-500">
+                Đạt yêu cầu: {submissions.filter((s) => s.status === 'PASSED').length} • Chưa đạt: {submissions.filter((s) => s.status !== 'PASSED').length}
+              </p>
+            </div>
+          </div>
+
+          {submissions.length === 0 ? (
+            <div className="text-center py-10 text-xs text-slate-500">
+              Chưa có Đảng viên nào nộp bài kiểm tra.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                    <th className="py-3 px-3">Họ và tên</th>
+                    <th className="py-3 px-3">Chi bộ</th>
+                    <th className="py-3 px-3">Bài kiểm tra</th>
+                    <th className="py-3 px-3">Điểm số</th>
+                    <th className="py-3 px-3">Trạng thái</th>
+                    <th className="py-3 px-3 text-right">Thời gian nộp</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {submissions.map((s) => (
+                    <tr key={s.id} className="hover:bg-slate-50/80">
+                      <td className="py-3 px-3 font-bold text-slate-900">{s.full_name}</td>
+                      <td className="py-3 px-3 text-slate-600">{s.branch_name || s.branch_id}</td>
+                      <td className="py-3 px-3 text-slate-700">{s.exam_title}</td>
+                      <td className="py-3 px-3 font-black text-slate-900">{s.score}/100</td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        {s.status === 'PASSED' ? (
+                          <span className="px-2.5 py-1 bg-emerald-100 text-emerald-700 rounded-full font-bold text-[10px]">
+                            Đạt yêu cầu
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-1 bg-amber-100 text-amber-700 rounded-full font-bold text-[10px]">
+                            Chưa đạt
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 text-right text-slate-500 whitespace-nowrap">
+                        {s.submitted_at ? new Date(s.submitted_at).toLocaleString('vi-VN') : ''}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Modal Chi tiết Tiến độ Học tập của Đảng viên */}
       {progressUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
