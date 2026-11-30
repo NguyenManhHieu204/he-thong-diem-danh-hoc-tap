@@ -94,6 +94,31 @@ export const LectureDetail: React.FC<LectureDetailProps> = ({
     setIsPlaying(!isPlaying);
   };
 
+  const getYouTubeEmbedUrl = (url?: string): string | null => {
+    if (!url) return null;
+    const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    return match ? `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1` : null;
+  };
+
+  const youtubeEmbedUrl = getYouTubeEmbedUrl(lecture.video_url);
+
+  useEffect(() => {
+    if (!youtubeEmbedUrl) return;
+    const totalSecs = (lecture.duration_minutes || 25) * 60;
+    setDuration(totalSecs);
+    const timer = setInterval(() => {
+      setCurrentTime((prev) => {
+        const next = prev + 1;
+        setMaxTimeWatched((m) => Math.max(m, next));
+        if (next >= totalSecs * 0.9 && !isCompleted) {
+          markCompleted(lecture.id);
+        }
+        return next;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [youtubeEmbedUrl, lecture.id, lecture.duration_minutes, isCompleted, markCompleted]);
+
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
     const s = Math.floor(secs % 60);
@@ -182,7 +207,16 @@ export const LectureDetail: React.FC<LectureDetailProps> = ({
 
             {/* Video Container với Anti-Fast-Forward */}
             <div className="relative bg-black aspect-video flex items-center justify-center">
-              <video
+              {youtubeEmbedUrl ? (
+                <iframe
+                  src={youtubeEmbedUrl}
+                  title={lecture.title}
+                  className="w-full h-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <video
                 key={lecture.id}
                 ref={videoRef}
                 src={lecture.video_url}
