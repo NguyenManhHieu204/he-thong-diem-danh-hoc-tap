@@ -47,9 +47,9 @@ impl AppState {
             if let Ok(client) = Client::with_options(client_opts) {
                 let db = client.database(&config.database_name);
                 if db.run_command(mongodb::bson::doc! { "ping": 1 }, None).await.is_ok() {
-                    tracing::info!("âœ… ÄĂ£ káº¿t ná»‘i thĂ nh cĂ´ng tá»›i MongoDB Atlas ({})", config.database_name);
+                    tracing::info!("✅ ÄĂ£ kết nối thành công tới MongoDB Atlas ({})", config.database_name);
 
-                    // Náº¡p dá»¯ liá»‡u Ä‘Ă£ lÆ°u tá»« MongoDB Atlas vĂ o bá»™ nhá»›
+                    // Nạp dữ liệu đã lưu từ MongoDB Atlas vào bộ nhớ
                     if let Ok(cursor) = db.collection::<UserDoc>("users").find(None, None).await {
                         if let Ok(list) = cursor.try_collect::<Vec<UserDoc>>().await {
                             store.users = list;
@@ -83,7 +83,7 @@ impl AppState {
 
                     mongo_db = Some(db);
                 } else {
-                    tracing::warn!("â ï¸ KhĂ´ng thá»ƒ ping MongoDB Atlas, cháº¡y táº¡m báº±ng In-Memory Store.");
+                    tracing::warn!("⚠️ Không thể ping MongoDB Atlas, chạy tạm bằng In-Memory Store.");
                 }
             }
         }
@@ -92,8 +92,8 @@ impl AppState {
         let sample_exam = ExamDoc {
                     batch_id: Some("batch_1".to_string()),
             id: Uuid::new_v4().to_string(),
-            title: "Kiá»ƒm tra nháº­n thá»©c: Nghá»‹ quyáº¿t Há»™i nghá»‹ láº§n thá»© tĂ¡m Ban Cháº¥p hĂ nh Trung Æ°Æ¡ng Äáº£ng khĂ³a XIII".to_string(),
-            description: "Äá»£t há»c táº­p, quĂ¡n triá»‡t vĂ  kiá»ƒm tra nháº­n thá»©c Nghá»‹ quyáº¿t Trung Æ°Æ¡ng 8 khĂ³a XIII dĂ nh cho toĂ n thá»ƒ cĂ¡n bá»™, Äáº£ng viĂªn.".to_string(),
+            title: "Kiểm tra nhận thức: Nghị quyết Hội nghị lần thứ tám Ban Chấp hành Trung ương Đảng khóa XIII".to_string(),
+            description: "Đợt học tập, quán triệt và kiểm tra nhận thức Nghị quyết Trung ương 8 khóa XIII dành cho toàn thể cán bộ, Đảng viên.".to_string(),
             lecture_id: Some("bai-giang-01".to_string()),
             duration_minutes: 15,
             passing_score: 80,
@@ -101,62 +101,62 @@ impl AppState {
             questions: vec![
                 QuestionDoc {
                     q_id: 1,
-                    content: "Nghá»‹ quyáº¿t sá»‘ 43-NQ/TW cá»§a Há»™i nghá»‹ Trung Æ°Æ¡ng 8 khĂ³a XIII xĂ¡c Ä‘á»‹nh má»¥c tiĂªu nĂ o vá» phĂ¡t huy truyá»n thá»‘ng Ä‘áº¡i Ä‘oĂ n káº¿t toĂ n dĂ¢n tá»™c?".to_string(),
+                    content: "Nghị quyết số 43-NQ/TW của Hội nghị Trung ương 8 khóa XIII xác định mục tiêu nào về phát huy truyền thống đại đoàn kết toàn dân tộc?".to_string(),
                     options: vec![
-                        "A. XĂ¢y dá»±ng nÆ°á»›c ta ngĂ y cĂ ng phá»“n vinh, háº¡nh phĂºc, vÄƒn minh vĂ  phĂ¡t triá»ƒn bá»n vá»¯ng".to_string(),
-                        "B. HoĂ n thĂ nh má»¥c tiĂªu cĂ´ng nghiá»‡p hĂ³a hiá»‡n Ä‘áº¡i hĂ³a trÆ°á»›c nÄƒm 2030".to_string(),
-                        "C. Trá»Ÿ thĂ nh nÆ°á»›c phĂ¡t triá»ƒn cĂ³ thu nháº­p trung bĂ¬nh tháº¥p".to_string(),
-                        "D. Æ¯u tiĂªn phĂ¡t triá»ƒn kinh táº¿ vĂ¹ng kinh táº¿ trá»ng Ä‘iá»ƒm phĂ­a Nam".to_string(),
+                        "A. Xây dựng nước ta ngày càng phồn vinh, hạnh phúc, văn minh và phát triển bền vững".to_string(),
+                        "B. Hoàn thành mục tiêu công nghiệp hóa hiện đại hóa trước năm 2030".to_string(),
+                        "C. Trở thành nước phát triển có thu nhập trung bình thấp".to_string(),
+                        "D. Ưu tiên phát triển kinh tế vùng kinh tế trọng điểm phía Nam".to_string(),
                     ],
                     correct_answer: "A".to_string(),
                 },
                 QuestionDoc {
                     q_id: 2,
-                    content: "Theo Nghá»‹ quyáº¿t sá»‘ 42-NQ/TW, chĂ­nh sĂ¡ch xĂ£ há»™i pháº£i Ä‘Æ°á»£c Ä‘áº·t á»Ÿ vá»‹ trĂ­ nĂ o trong chiáº¿n lÆ°á»£c phĂ¡t triá»ƒn?".to_string(),
+                    content: "Theo Nghị quyết số 42-NQ/TW, chính sách xã hội phải được đặt ở vị trí nào trong chiến lược phát triển?".to_string(),
                     options: vec![
-                        "A. Äi sau phĂ¡t triá»ƒn kinh táº¿ khi Ä‘Ă£ cĂ³ Ä‘á»§ nguá»“n lá»±c tĂ i chĂ­nh".to_string(),
-                        "B. Äáº·t ngang táº§m vá»›i phĂ¡t triá»ƒn kinh táº¿, gáº¯n liá»n vá»›i báº£o Ä‘áº£m tiáº¿n bá»™ vĂ  cĂ´ng báº±ng xĂ£ há»™i".to_string(),
-                        "C. Chá»‰ táº­p trung há»— trá»£ Ä‘á»‘i tÆ°á»£ng yáº¿u tháº¿ vĂ  há»™ nghĂ¨o".to_string(),
-                        "D. LĂ  nhiá»‡m vá»¥ thá»© yáº¿u sau quá»‘c phĂ²ng vĂ  an ninh".to_string(),
+                        "A. Đi sau phát triển kinh tế khi đã có đủ nguồn lực tài chính".to_string(),
+                        "B. Đặt ngang tầm với phát triển kinh tế, gắn liền với bảo đảm tiến bộ và công bằng xã hội".to_string(),
+                        "C. Chỉ tập trung hỗ trợ đối tượng yếu thế và hộ nghèo".to_string(),
+                        "D. Là nhiệm vụ thứ yếu sau quốc phòng và an ninh".to_string(),
                     ],
                     correct_answer: "B".to_string(),
                 },
                 QuestionDoc {
                     q_id: 3,
-                    content: "Nghá»‹ quyáº¿t sá»‘ 44-NQ/TW xĂ¡c Ä‘á»‹nh quan Ä‘iá»ƒm cá»‘t lĂµi nĂ o vá» Chiáº¿n lÆ°á»£c báº£o vá»‡ Tá»• quá»‘c trong tĂ¬nh hĂ¬nh má»›i?".to_string(),
+                    content: "Nghị quyết số 44-NQ/TW xác định quan điểm cốt lõi nào về Chiến lược bảo vệ Tổ quốc trong tình hình mới?".to_string(),
                     options: vec![
-                        "A. Chá»‰ tÄƒng cÆ°á»ng sá»©c máº¡nh quĂ¢n sá»± Ä‘Æ¡n thuáº§n".to_string(),
+                        "A. Chỉ tăng cường sức mạnh quân sự đơn thuần".to_string(),
                         "B. Bảo vệ Tổ quốc từ sớm, từ xa, giữ nước từ khi nước chưa nguy".to_string(),
-                        "C. Chá» Ä‘á»£i diá»…n biáº¿n quá»‘c táº¿ Ä‘á»ƒ cĂ³ Ä‘á»‘i sĂ¡ch cá»¥c bá»™".to_string(),
-                        "D. Dá»±a vĂ o sá»± trá»£ giĂºp cá»§a cĂ¡c liĂªn minh quĂ¢n sá»± bĂªn ngoĂ i".to_string(),
+                        "C. Chờ đợi diễn biến quốc tế để có đối sách cục bộ".to_string(),
+                        "D. Dựa vào sự trợ giúp của các liên minh quân sự bên ngoài".to_string(),
                     ],
                     correct_answer: "B".to_string(),
                 },
                 QuestionDoc {
                     q_id: 4,
-                    content: "Nghá»‹ quyáº¿t sá»‘ 45-NQ/TW nháº¥n máº¡nh vai trĂ² cá»§a Ä‘á»™i ngÅ© trĂ­ thá»©c trong giai Ä‘oáº¡n má»›i lĂ  gĂ¬?".to_string(),
+                    content: "Nghị quyết số 45-NQ/TW nhấn mạnh vai trò của đội ngũ trí thức trong giai đoạn mới là gì?".to_string(),
                     options: vec![
-                        "A. Lá»±c lÆ°á»£ng lao Ä‘á»™ng sĂ¡ng táº¡o Ä‘áº·c biá»‡t quan trá»ng trong tiáº¿n trĂ¬nh phĂ¡t triá»ƒn Ä‘áº¥t nÆ°á»›c".to_string(),
-                        "B. Lá»±c lÆ°á»£ng phá»¥ trá»£ cho khá»‘i cĂ´ng nhĂ¢n vĂ  nĂ´ng dĂ¢n".to_string(),
-                        "C. Äá»™i ngÅ© chá»‰ phá»¥c vá»¥ nghiĂªn cá»©u lĂ½ thuyáº¿t hĂ n lĂ¢m".to_string(),
-                        "D. ThĂ nh pháº§n táº­p trung chá»§ yáº¿u á»Ÿ khu vá»±c tÆ° nhĂ¢n".to_string(),
+                        "A. Lực lượng lao động sáng tạo đặc biệt quan trọng trong tiến trình phát triển đất nước".to_string(),
+                        "B. Lực lượng phụ trợ cho khối công nhân và nông dân".to_string(),
+                        "C. Äá»™i ngũ chỉ phục vụ nghiên cứu lý thuyết hàn lâm".to_string(),
+                        "D. Thành phần tập trung chủ yếu ở khu vực tư nhân".to_string(),
                     ],
                     correct_answer: "A".to_string(),
                 },
                 QuestionDoc {
                     q_id: 5,
-                    content: "Má»¥c tiĂªu Ä‘áº¿n nÄƒm 2030 vá» phĂ¡t triá»ƒn Ä‘á»™i ngÅ© trĂ­ thá»©c theo Nghá»‹ quyáº¿t 45-NQ/TW lĂ  gĂ¬?".to_string(),
+                    content: "Mục tiêu đến năm 2030 về phát triển đội ngũ trí thức theo Nghị quyết 45-NQ/TW là gì?".to_string(),
                     options: vec![
-                        "A. Äáº¡t trĂ¬nh Ä‘á»™ tiĂªn tiáº¿n cá»§a khu vá»±c vĂ  tháº¿ giá»›i á»Ÿ má»™t sá»‘ lÄ©nh vá»±c trá»ng Ä‘iá»ƒm".to_string(),
-                        "B. Gáº¥p Ä‘Ă´i sá»‘ lÆ°á»£ng tiáº¿n sÄ© trong cĂ¡c cÆ¡ quan nhĂ  nÆ°á»›c".to_string(),
-                        "C. ÄÆ°a toĂ n bá»™ trĂ­ thá»©c Ä‘i tu nghiá»‡p táº¡i nÆ°á»›c ngoĂ i".to_string(),
-                        "D. Phá»• cáº­p báº±ng Ä‘áº¡i há»c cho 90% dĂ¢n sá»‘".to_string(),
+                        "A. Đạt trình độ tiên tiến của khu vực và thế giới ở một số lĩnh vực trọng điểm".to_string(),
+                        "B. Gấp đôi số lượng tiến sĩ trong các cơ quan nhà nước".to_string(),
+                        "C. Đưa toàn bộ trí thức đi tu nghiệp tại nước ngoài".to_string(),
+                        "D. Phổ cập bằng đại học cho 90% dân số".to_string(),
                     ],
                     correct_answer: "A".to_string(),
                 },
             ],
         };
-        // Chá»‰ seed náº¿u chÆ°a cĂ³ Ä‘á» thi nĂ o
+        // Chỉ seed nếu chưa có Ä‘á» thi nào
         if store.exams.is_empty() {
             store.exams.push(sample_exam.clone());
             if let Some(ref db) = mongo_db {
@@ -164,11 +164,11 @@ impl AppState {
             }
         }
 
-        // Seed 4 bĂ i giáº£ng máº«u cĂ³ video xem Ä‘Æ°á»£c tháº­t náº¿u chÆ°a cĂ³
+        // Seed 4 bài giảng mẫu có video xem được thật nếu chưa có
         if store.batches.is_empty() {
             store.batches.push(BatchDoc {
                 id: "batch_1".to_string(),
-                name: "Äá»£t 1".to_string(),
+                name: "Đợt 1".to_string(),
                 status: "ACTIVE".to_string(),
                 created_at: Utc::now(),
                 lectures_title: None,
@@ -184,64 +184,64 @@ impl AppState {
                     batch_id: Some("batch_1".to_string()),
                     id: "bai-giang-01".to_string(),
                     order: 1,
-                    title: "PhĂ¡t huy truyá»n thá»‘ng, sá»©c máº¡nh Ä‘áº¡i Ä‘oĂ n káº¿t toĂ n dĂ¢n tá»™c".to_string(),
+                    title: "Phát huy truyền thống, sức mạnh đại đoàn kết toàn dân tộc".to_string(),
                     code: "CHUYĂN Äá»€ 01".to_string(),
                     resolution_number: "Nghị quyết số 43-NQ/TW".to_string(),
-                    lecturer: "BĂ¡o cĂ¡o viĂªn Äáº£ng á»§y XĂ£ Thuáº­n Háº¡nh".to_string(),
+                    lecturer: "Báo cáo viên Đảng ủy Xã Thuận Hạnh".to_string(),
                     duration_minutes: 25,
-                    description: "Ná»™i dung cá»‘t lĂµi vá» tiáº¿p tá»¥c phĂ¡t huy truyá»n thá»‘ng, sá»©c máº¡nh Ä‘áº¡i Ä‘oĂ n káº¿t toĂ n dĂ¢n tá»™c.".to_string(),
+                    description: "Nội dung cốt lõi về tiếp tục phát huy truyền thống, sức mạnh đại đoàn kết toàn dân tộc.".to_string(),
                     video_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4".to_string(),
                     key_points: vec![
-                        "Äáº¡i Ä‘oĂ n káº¿t toĂ n dĂ¢n tá»™c lĂ  truyá»n thá»‘ng quĂ½ bĂ¡u, nguá»“n sá»©c máº¡nh to lá»›n.".to_string(),
-                        "PhĂ¡t huy dĂ¢n chá»§ xĂ£ há»™i chá»§ nghÄ©a: DĂ¢n biáº¿t, dĂ¢n bĂ n, dĂ¢n lĂ m, dĂ¢n kiá»ƒm tra, dĂ¢n giĂ¡m sĂ¡t, dĂ¢n thá»¥ hÆ°á»Ÿng.".to_string(),
+                        "Đại đoàn kết toàn dân tộc là truyền thống quý báu, nguồn sức mạnh to lớn.".to_string(),
+                        "Phát huy dân chủ xã hội chủ nghĩa: Dân biết, dân bàn, dân làm, dân kiểm tra, dân giám sát, dân thụ hưởng.".to_string(),
                     ],
                 },
                 LectureDoc {
                     batch_id: Some("batch_1".to_string()),
                     id: "bai-giang-02".to_string(),
                     order: 2,
-                    title: "Äá»•i má»›i, nĂ¢ng cao cháº¥t lÆ°á»£ng chĂ­nh sĂ¡ch xĂ£ há»™i trong tĂ¬nh hĂ¬nh má»›i".to_string(),
+                    title: "Äá»•i mới, nâng cao chất lượng chính sách xã hội trong tình hình mới".to_string(),
                     code: "CHUYĂN Äá»€ 02".to_string(),
                     resolution_number: "Nghị quyết số 42-NQ/TW".to_string(),
-                    lecturer: "BĂ¡o cĂ¡o viĂªn Äáº£ng á»§y XĂ£ Thuáº­n Háº¡nh".to_string(),
+                    lecturer: "Báo cáo viên Đảng ủy Xã Thuận Hạnh".to_string(),
                     duration_minutes: 30,
-                    description: "Äá»•i má»›i cÄƒn báº£n, toĂ n diá»‡n chĂ­nh sĂ¡ch xĂ£ há»™i láº¥y con ngÆ°á»i lĂ m trung tĂ¢m.".to_string(),
+                    description: "Äá»•i mới căn bản, toàn diện chính sách xã hội lấy con người làm trung tâm.".to_string(),
                     video_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4".to_string(),
                     key_points: vec![
-                        "ChĂ­nh sĂ¡ch xĂ£ há»™i Ä‘áº·t ngang táº§m vá»›i chĂ­nh sĂ¡ch kinh táº¿.".to_string(),
-                        "XĂ¢y dá»±ng há»‡ thá»‘ng an sinh xĂ£ há»™i Ä‘a táº§ng, toĂ n diá»‡n, bao trĂ¹m.".to_string(),
+                        "Chính sách xã hội đặt ngang tầm với chính sách kinh tế.".to_string(),
+                        "Xây dựng hệ thống an sinh xã hội đa tầng, toàn diện, bao trùm.".to_string(),
                     ],
                 },
                 LectureDoc {
                     batch_id: Some("batch_1".to_string()),
                     id: "bai-giang-03".to_string(),
                     order: 3,
-                    title: "Chiáº¿n lÆ°á»£c báº£o vá»‡ Tá»• quá»‘c tá»« sá»›m, tá»« xa trong tĂ¬nh hĂ¬nh má»›i".to_string(),
+                    title: "Chiến lược bảo vệ Tổ quốc từ sớm, từ xa trong tình hình mới".to_string(),
                     code: "CHUYĂN Äá»€ 03".to_string(),
                     resolution_number: "Nghị quyết số 44-NQ/TW".to_string(),
-                    lecturer: "BĂ¡o cĂ¡o viĂªn QuĂ¢n sá»± XĂ£ Thuáº­n Háº¡nh".to_string(),
+                    lecturer: "Báo cáo viên Quân sự Xã Thuận Hạnh".to_string(),
                     duration_minutes: 35,
-                    description: "Báº£o vá»‡ vá»¯ng cháº¯c Ä‘á»™c láº­p, chá»§ quyá»n, toĂ n váº¹n lĂ£nh thá»• tá»« khi nÆ°á»›c chÆ°a nguy.".to_string(),
+                    description: "Bảo vệ vững chắc độc lập, chủ quyền, toàn vẹn lãnh thổ từ khi nước chưa nguy.".to_string(),
                     video_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4".to_string(),
                     key_points: vec![
-                        "Giá»¯ nÆ°á»›c tá»« khi nÆ°á»›c chÆ°a nguy, tuyá»‡t Ä‘á»‘i khĂ´ng Ä‘á»ƒ bá»‹ Ä‘á»™ng, báº¥t ngá».".to_string(),
-                        "XĂ¢y dá»±ng tháº¿ tráº­n lĂ²ng dĂ¢n vá»¯ng cháº¯c.".to_string(),
+                        "Giữ nước từ khi nước chưa nguy, tuyệt đối không để bị động, bất ngờ.".to_string(),
+                        "Xây dựng thế trận lòng dân vững chắc.".to_string(),
                     ],
                 },
                 LectureDoc {
                     batch_id: Some("batch_1".to_string()),
                     id: "bai-giang-04".to_string(),
                     order: 4,
-                    title: "XĂ¢y dá»±ng vĂ  phĂ¡t huy vai trĂ² cá»§a Ä‘á»™i ngÅ© trĂ­ thá»©c Viá»‡t Nam".to_string(),
+                    title: "Xây dựng và phát huy vai trò của đội ngũ trí thức Việt Nam".to_string(),
                     code: "CHUYĂN Äá»€ 04".to_string(),
                     resolution_number: "Nghị quyết số 45-NQ/TW".to_string(),
-                    lecturer: "BĂ¡o cĂ¡o viĂªn Äáº£ng á»§y XĂ£ Thuáº­n Háº¡nh".to_string(),
+                    lecturer: "Báo cáo viên Đảng ủy Xã Thuận Hạnh".to_string(),
                     duration_minutes: 20,
-                    description: "XĂ¢y dá»±ng Ä‘á»™i ngÅ© trĂ­ thá»©c vá»¯ng máº¡nh, thĂºc Ä‘áº©y chuyá»ƒn Ä‘á»•i sá»‘ vĂ  phĂ¡t triá»ƒn bá»n vá»¯ng.".to_string(),
+                    description: "Xây dựng đội ngũ trí thức vững mạnh, thúc đẩy chuyển đổi số và phát triển bền vững.".to_string(),
                     video_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4".to_string(),
                     key_points: vec![
-                        "Äá»™i ngÅ© trĂ­ thá»©c lĂ  lá»±c lÆ°á»£ng lao Ä‘á»™ng sĂ¡ng táº¡o Ä‘áº·c biá»‡t quan trá»ng.".to_string(),
-                        "Khuyáº¿n khĂ­ch Ä‘á»•i má»›i sĂ¡ng táº¡o vĂ  chuyá»ƒn Ä‘á»•i sá»‘.".to_string(),
+                        "Äá»™i ngũ trí thức là lực lượng lao động sáng tạo đặc biệt quan trọng.".to_string(),
+                        "Khuyến khích đổi mới sáng tạo và chuyển đổi số.".to_string(),
                     ],
                 },
             ];
@@ -257,7 +257,7 @@ impl AppState {
                 let admin_doc = UserDoc {
                     id: Uuid::new_v4().to_string(),
                     phone: "admin".to_string(),
-                    full_name: "Quáº£n trá»‹ viĂªn Há»‡ thá»‘ng".to_string(),
+                    full_name: "Quản trị viên Hệ thống".to_string(),
                     branch_id: "CB_TH_01".to_string(),
                     date_of_birth: None,
                     password_hash: hashed_admin,
@@ -280,7 +280,7 @@ impl AppState {
                 let user_doc = UserDoc {
                     id: Uuid::new_v4().to_string(),
                     phone: "0123456789".to_string(),
-                    full_name: "Äáº£ng viĂªn Máº«u".to_string(),
+                    full_name: "Đảng viên Mẫu".to_string(),
                     branch_id: "CB_TH_01".to_string(),
                     date_of_birth: Some("1990-05-19".to_string()),
                     password_hash: hashed,
