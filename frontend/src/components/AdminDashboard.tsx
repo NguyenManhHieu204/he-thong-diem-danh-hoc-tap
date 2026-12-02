@@ -115,10 +115,6 @@ export const AdminDashboard: React.FC = () => {
     () => examsList.filter((e: any) => !selectedBatchId || (e.batch_id || 'batch_1') === selectedBatchId),
     [examsList, selectedBatchId]
   );
-  const batchLectures = useMemo(
-    () => lectures.filter((l: any) => !selectedBatchId || (l.batch_id || 'batch_1') === selectedBatchId),
-    [lectures, selectedBatchId]
-  );
   const batchSubmissions = useMemo(
     () => submissions.filter((s: any) => !selectedBatchId || (s.batch_id || 'batch_1') === selectedBatchId),
     [submissions, selectedBatchId]
@@ -135,6 +131,11 @@ export const AdminDashboard: React.FC = () => {
 
   // Lectures state
   const [lectures, setLectures] = useState(LECTURES_DATA);
+
+  const batchLectures = useMemo(
+    () => lectures.filter((l: any) => !selectedBatchId || (l.batch_id || 'batch_1') === selectedBatchId),
+    [lectures, selectedBatchId]
+  );
   const [editingLectureId, setEditingLectureId] = useState<string | null>(null);
   const [newLecTitle, setNewLecTitle] = useState('');
   const [newLecCode, setNewLecCode] = useState('CHUYÊN ĐỀ 05');
