@@ -1,4 +1,4 @@
-﻿use axum::{
+use axum::{
     body::Bytes,
     extract::{ConnectInfo, Path, Query, State},
     http::{HeaderMap, StatusCode},
@@ -212,7 +212,7 @@ async fn register(
             });
         }
 
-        // Ghi nháº­n Ä‘iá»ƒm danh
+        // Ghi nhận điểm danh
         let date_str = now.format("%Y-%m-%d").to_string();
         store.attendances.push(AttendanceDoc {
             user_id: user_id.clone(),
@@ -887,7 +887,7 @@ async fn submit_exam(
 
     let mut store = state.store.write().await;
 
-    // 3. Chá»‘ng ná»™p láº·p
+    // 3. Chống nộp lặp
     if store
         .submissions
         .iter()
@@ -1770,7 +1770,7 @@ async fn admin_upload_video(
     if body.is_empty() {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(json!({"detail": "File video trá»‘ng."})),
+            Json(json!({"detail": "File video trống."})),
         ));
     }
 
@@ -1780,7 +1780,7 @@ async fn admin_upload_video(
     std::fs::write(&filepath, &body).map_err(|e| {
         (
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(json!({"detail": format!("Lá»—i lÆ°u file: {}", e)})),
+            Json(json!({"detail": format!("Lỗi lưu file: {}", e)})),
         )
     })?;
 

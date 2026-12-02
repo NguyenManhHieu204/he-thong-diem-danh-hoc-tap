@@ -1,4 +1,4 @@
-﻿use std::collections::HashMap;
+use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::RwLock;
 use chrono::{DateTime, Utc};
@@ -40,7 +40,7 @@ impl AppState {
         let mut store = InMemoryStore::default();
         let mut mongo_db: Option<Database> = None;
 
-        // Káº¿t ná»‘i MongoDB Atlas vá»›i Connection Pool max_pool_size = 100
+        // Kết nối MongoDB Atlas với Connection Pool max_pool_size = 100
         if let Ok(mut client_opts) = ClientOptions::parse(&config.mongodb_uri).await {
             client_opts.max_pool_size = Some(100);
             client_opts.min_pool_size = Some(5);
@@ -126,7 +126,7 @@ impl AppState {
                     content: "Nghá»‹ quyáº¿t sá»‘ 44-NQ/TW xĂ¡c Ä‘á»‹nh quan Ä‘iá»ƒm cá»‘t lĂµi nĂ o vá» Chiáº¿n lÆ°á»£c báº£o vá»‡ Tá»• quá»‘c trong tĂ¬nh hĂ¬nh má»›i?".to_string(),
                     options: vec![
                         "A. Chá»‰ tÄƒng cÆ°á»ng sá»©c máº¡nh quĂ¢n sá»± Ä‘Æ¡n thuáº§n".to_string(),
-                        "B. Báº£o vá»‡ Tá»• quá»‘c tá»« sá»›m, tá»« xa, giá»¯ nÆ°á»›c tá»« khi nÆ°á»›c chÆ°a nguy".to_string(),
+                        "B. Bảo vệ Tổ quốc từ sớm, từ xa, giữ nước từ khi nước chưa nguy".to_string(),
                         "C. Chá» Ä‘á»£i diá»…n biáº¿n quá»‘c táº¿ Ä‘á»ƒ cĂ³ Ä‘á»‘i sĂ¡ch cá»¥c bá»™".to_string(),
                         "D. Dá»±a vĂ o sá»± trá»£ giĂºp cá»§a cĂ¡c liĂªn minh quĂ¢n sá»± bĂªn ngoĂ i".to_string(),
                     ],
@@ -186,7 +186,7 @@ impl AppState {
                     order: 1,
                     title: "PhĂ¡t huy truyá»n thá»‘ng, sá»©c máº¡nh Ä‘áº¡i Ä‘oĂ n káº¿t toĂ n dĂ¢n tá»™c".to_string(),
                     code: "CHUYĂN Äá»€ 01".to_string(),
-                    resolution_number: "Nghá»‹ quyáº¿t sá»‘ 43-NQ/TW".to_string(),
+                    resolution_number: "Nghị quyết số 43-NQ/TW".to_string(),
                     lecturer: "BĂ¡o cĂ¡o viĂªn Äáº£ng á»§y XĂ£ Thuáº­n Háº¡nh".to_string(),
                     duration_minutes: 25,
                     description: "Ná»™i dung cá»‘t lĂµi vá» tiáº¿p tá»¥c phĂ¡t huy truyá»n thá»‘ng, sá»©c máº¡nh Ä‘áº¡i Ä‘oĂ n káº¿t toĂ n dĂ¢n tá»™c.".to_string(),
@@ -202,7 +202,7 @@ impl AppState {
                     order: 2,
                     title: "Äá»•i má»›i, nĂ¢ng cao cháº¥t lÆ°á»£ng chĂ­nh sĂ¡ch xĂ£ há»™i trong tĂ¬nh hĂ¬nh má»›i".to_string(),
                     code: "CHUYĂN Äá»€ 02".to_string(),
-                    resolution_number: "Nghá»‹ quyáº¿t sá»‘ 42-NQ/TW".to_string(),
+                    resolution_number: "Nghị quyết số 42-NQ/TW".to_string(),
                     lecturer: "BĂ¡o cĂ¡o viĂªn Äáº£ng á»§y XĂ£ Thuáº­n Háº¡nh".to_string(),
                     duration_minutes: 30,
                     description: "Äá»•i má»›i cÄƒn báº£n, toĂ n diá»‡n chĂ­nh sĂ¡ch xĂ£ há»™i láº¥y con ngÆ°á»i lĂ m trung tĂ¢m.".to_string(),
@@ -218,7 +218,7 @@ impl AppState {
                     order: 3,
                     title: "Chiáº¿n lÆ°á»£c báº£o vá»‡ Tá»• quá»‘c tá»« sá»›m, tá»« xa trong tĂ¬nh hĂ¬nh má»›i".to_string(),
                     code: "CHUYĂN Äá»€ 03".to_string(),
-                    resolution_number: "Nghá»‹ quyáº¿t sá»‘ 44-NQ/TW".to_string(),
+                    resolution_number: "Nghị quyết số 44-NQ/TW".to_string(),
                     lecturer: "BĂ¡o cĂ¡o viĂªn QuĂ¢n sá»± XĂ£ Thuáº­n Háº¡nh".to_string(),
                     duration_minutes: 35,
                     description: "Báº£o vá»‡ vá»¯ng cháº¯c Ä‘á»™c láº­p, chá»§ quyá»n, toĂ n váº¹n lĂ£nh thá»• tá»« khi nÆ°á»›c chÆ°a nguy.".to_string(),
@@ -234,7 +234,7 @@ impl AppState {
                     order: 4,
                     title: "XĂ¢y dá»±ng vĂ  phĂ¡t huy vai trĂ² cá»§a Ä‘á»™i ngÅ© trĂ­ thá»©c Viá»‡t Nam".to_string(),
                     code: "CHUYĂN Äá»€ 04".to_string(),
-                    resolution_number: "Nghá»‹ quyáº¿t sá»‘ 45-NQ/TW".to_string(),
+                    resolution_number: "Nghị quyết số 45-NQ/TW".to_string(),
                     lecturer: "BĂ¡o cĂ¡o viĂªn Äáº£ng á»§y XĂ£ Thuáº­n Háº¡nh".to_string(),
                     duration_minutes: 20,
                     description: "XĂ¢y dá»±ng Ä‘á»™i ngÅ© trĂ­ thá»©c vá»¯ng máº¡nh, thĂºc Ä‘áº©y chuyá»ƒn Ä‘á»•i sá»‘ vĂ  phĂ¡t triá»ƒn bá»n vá»¯ng.".to_string(),
