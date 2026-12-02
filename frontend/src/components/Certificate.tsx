@@ -36,6 +36,22 @@ export const Certificate: React.FC<CertificateProps> = ({ result, onBackToLearni
       .catch(() => {});
   }, [result?.id]);
 
+  useEffect(() => {
+    const allPassed = !examStats || examStats.total <= 1 || examStats.passed >= examStats.total;
+    if (isPassed && allPassed) {
+      try {
+        confetti({
+          particleCount: 120,
+          spread: 80,
+          origin: { y: 0.6 },
+          colors: ['#DA251D', '#FFCD00', '#B71C1C', '#4CAF50'],
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    }
+  }, [isPassed, examStats]);
+
   if (examStats && examStats.total > 1 && examStats.passed < examStats.total) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-10">
@@ -88,20 +104,7 @@ export const Certificate: React.FC<CertificateProps> = ({ result, onBackToLearni
     );
   }
 
-  useEffect(() => {
-    if (isPassed) {
-      try {
-        confetti({
-          particleCount: 120,
-          spread: 80,
-          origin: { y: 0.6 },
-          colors: ['#DA251D', '#FFCD00', '#B71C1C', '#4CAF50'],
-        });
-      } catch (e) {
-        console.log(e);
-      }
-    }
-  }, [isPassed]);
+
 
   const handlePrint = () => {
     window.print();
