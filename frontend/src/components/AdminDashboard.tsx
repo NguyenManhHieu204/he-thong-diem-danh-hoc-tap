@@ -1438,7 +1438,7 @@ export const AdminDashboard: React.FC = () => {
                         )}
                       </td>
                       <td className="py-3 px-3 text-slate-600 whitespace-nowrap">
-                        {s.submitted_at ? new Date(s.submitted_at).toLocaleString('vi-VN') : '—'}
+                        {(s.submit_time || s.submitted_at) ? new Date(s.submit_time || s.submitted_at).toLocaleString('vi-VN') : '—'}
                       </td>
                       <td className="py-3 px-3 text-right whitespace-nowrap">
                         <button
