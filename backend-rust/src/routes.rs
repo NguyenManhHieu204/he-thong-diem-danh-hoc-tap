@@ -1762,12 +1762,6 @@ async fn admin_update_lecture(
                     .await;
             });
         }
-                        mongodb::bson::doc! { "$set": { "title": u_title, "code": u_code, "duration_minutes": u_dur, "video_url": u_url } },
-                        None,
-                    )
-                    .await;
-            });
-        }
 
         return Ok(Json(json!({
             "message": "ÄĂ£ cập nhật bài giảng thành công!",
