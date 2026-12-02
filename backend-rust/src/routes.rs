@@ -1728,6 +1728,9 @@ async fn admin_update_lecture(
         if let Some(desc) = req.description {
             lec.description = desc;
         }
+        if let Some(kp) = req.key_points {
+            lec.key_points = kp;
+        }
         let updated = lec.clone();
 
         if let Some(ref db) = state.mongo_db {
@@ -1737,11 +1740,28 @@ async fn admin_update_lecture(
             let u_code = updated.code.clone();
             let u_dur = updated.duration_minutes;
             let u_url = updated.video_url.clone();
+            let u_desc = updated.description.clone();
+            let u_kp = updated.key_points.clone();
             tokio::spawn(async move {
                 let _ = db_clone
                     .collection::<crate::models::LectureDoc>("lectures")
                     .update_one(
                         mongodb::bson::doc! { "id": lid },
+                        mongodb::bson::doc! {
+                            "$set": {
+                                "title": u_title,
+                                "code": u_code,
+                                "duration_minutes": u_dur,
+                                "video_url": u_url,
+                                "description": u_desc,
+                                "key_points": u_kp
+                            }
+                        },
+                        None,
+                    )
+                    .await;
+            });
+        }
                         mongodb::bson::doc! { "$set": { "title": u_title, "code": u_code, "duration_minutes": u_dur, "video_url": u_url } },
                         None,
                     )
