@@ -615,6 +615,73 @@ export const AdminDashboard: React.FC = () => {
       </div>
 
       {/* TAB 1: TẠO NHANH ĐỀ THI TỪ FILE WORD (.DOCX) */}
+      {/* Thanh Quản lý theo Đợt học tập (Chỉ hiển thị cho Admin) */}
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-black text-slate-700 uppercase tracking-wide">
+            Đợt học tập:
+          </span>
+          <select
+            value={selectedBatchId}
+            onChange={(e) => setSelectedBatchId(e.target.value)}
+            className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-party-red"
+          >
+            {batches.map((b: any) => (
+              <option key={b.id} value={b.id}>
+                {b.name} {b.status === 'ACTIVE' ? '(Đang công bố)' : b.status === 'LOCKED' ? '(Đã khóa)' : '(Nháp)'}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              const name = window.prompt('Nhập tên đợt học tập mới (ví dụ: Đợt 2 - 2026):');
+              if (!name || !name.trim()) return;
+              try {
+                const created = await api.createAdminBatch(name.trim());
+                setBatches((prev) => [...prev, created]);
+                setSelectedBatchId(created.id);
+              } catch (err: any) {
+                await showAlert('Lỗi', err.message || 'Không thể tạo đợt mới.', 'danger');
+              }
+            }}
+            className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors"
+          >
+            + Tạo đợt mới
+          </button>
+          {selectedBatchId && batches.find((b: any) => b.id === selectedBatchId)?.status !== 'ACTIVE' && (
+            <button
+              type="button"
+              onClick={async () => {
+                await api.publishAdminBatch(selectedBatchId);
+                const updated = await api.getAdminBatches();
+                setBatches(updated);
+                await showAlert('Thành công', 'Đã công bố đợt học tập này cho Đảng viên!', 'success');
+              }}
+              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors"
+            >
+              Công bố đợt này
+            </button>
+          )}
+          {selectedBatchId && batches.find((b: any) => b.id === selectedBatchId)?.status === 'ACTIVE' && (
+            <button
+              type="button"
+              onClick={async () => {
+                await api.lockAdminBatch(selectedBatchId);
+                const updated = await api.getAdminBatches();
+                setBatches(updated);
+                await showAlert('Đã khóa', 'Đã khóa dữ liệu đợt học tập này!', 'info');
+              }}
+              className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-colors"
+            >
+              Khóa đợt này
+            </button>
+          )}
+        </div>
+      </div>
+
       {activeTab === 'word_exam' && (
         <div className="space-y-6">
           <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 space-y-6">
