@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { api } from '../api/client';
 import { Lecture } from '../types';
 import { LECTURES_DATA } from '../data/lectures';
 import { useStudyStore, REQUIRED_STUDY_MINUTES } from '../store/useStudyStore';
@@ -24,6 +25,16 @@ export const LecturesList: React.FC<LecturesListProps> = ({
     getTotalWatchedMinutes, 
     canTakeExam 
   } = useStudyStore();
+
+  const [lectures, setLectures] = useState<Lecture[]>(LECTURES_DATA);
+
+  useEffect(() => {
+    api.getLectures()
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) setLectures(data);
+      })
+      .catch(() => {});
+  }, []);
 
   const totalMinutes = getTotalWatchedMinutes();
   const eligibleForExam = canTakeExam();
