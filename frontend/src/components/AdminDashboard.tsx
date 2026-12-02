@@ -143,6 +143,7 @@ export const AdminDashboard: React.FC = () => {
   const [newLecVideoUrl, setNewLecVideoUrl] = useState('https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4');
   const [newLecDesc, setNewLecDesc] = useState('');
   const [newLecKeyPoints, setNewLecKeyPoints] = useState('');
+  const [newLecLecturer, setNewLecLecturer] = useState('Báo cáo viên Đảng ủy Xã Thuận Hạnh');
   const [newLecDuration, setNewLecDuration] = useState(25);
   const [uploadingVideo, setUploadingVideo] = useState(false);
 
@@ -459,6 +460,7 @@ export const AdminDashboard: React.FC = () => {
           video_url: newLecVideoUrl.trim(),
           description: newLecDesc.trim() || undefined,
           key_points: kp.length > 0 ? kp : undefined,
+          lecturer: newLecLecturer.trim() || undefined,
         } as any);
         await showAlert('Thành công', res.message || 'Đã cập nhật bài giảng vào MongoDB Atlas!', 'success');
         setEditingLectureId(null);
@@ -471,6 +473,7 @@ export const AdminDashboard: React.FC = () => {
           video_url: newLecVideoUrl.trim(),
           description: newLecDesc.trim() || undefined,
           key_points: kp.length > 0 ? kp : undefined,
+          lecturer: newLecLecturer.trim() || undefined,
           batch_id: selectedBatchId || undefined,
         } as any);
         await showAlert('Thành công', res.message || 'Đã thêm bài giảng vào MongoDB Atlas!', 'success');
@@ -489,6 +492,7 @@ export const AdminDashboard: React.FC = () => {
     setNewLecVideoUrl(lec.video_url);
     setNewLecDesc(lec.description || '');
     setNewLecKeyPoints(Array.isArray(lec.key_points) ? lec.key_points.join('\n') : '');
+    setNewLecLecturer(lec.lecturer || 'Báo cáo viên Đảng ủy Xã Thuận Hạnh');
     setNewLecDuration(lec.duration_minutes);
   };
 
@@ -1508,7 +1512,14 @@ export const AdminDashboard: React.FC = () => {
                 <span>{editingLectureId ? 'Cập nhật DB' : 'Lưu vào DB'}</span>
               </button>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+              <input
+                type="text"
+                value={newLecLecturer}
+                onChange={(e) => setNewLecLecturer(e.target.value)}
+                placeholder="Báo cáo viên..."
+                className="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-party-red"
+              />
               <input
                 type="text"
                 value={newLecDesc}
