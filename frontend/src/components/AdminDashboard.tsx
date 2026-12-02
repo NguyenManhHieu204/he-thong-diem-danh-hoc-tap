@@ -1508,6 +1508,22 @@ export const AdminDashboard: React.FC = () => {
                 <span>{editingLectureId ? 'Cập nhật DB' : 'Lưu vào DB'}</span>
               </button>
             </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+              <input
+                type="text"
+                value={newLecDesc}
+                onChange={(e) => setNewLecDesc(e.target.value)}
+                placeholder="Nội dung trọng tâm bài giảng (mô tả ngắn)..."
+                className="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-party-red"
+              />
+              <textarea
+                rows={2}
+                value={newLecKeyPoints}
+                onChange={(e) => setNewLecKeyPoints(e.target.value)}
+                placeholder="Các luận điểm cốt lõi (mỗi dòng 1 luận điểm)..."
+                className="px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-party-red"
+              />
+            </div>
           </form>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
