@@ -269,20 +269,11 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 
         <button
           type="button"
-          onClick={lastSubmission ? onViewCertificate : onGoToExams}
+          onClick={onGoToExams}
           className="w-full md:w-auto px-6 py-3 bg-party-red hover:bg-party-redDark text-white text-xs sm:text-sm font-bold rounded-2xl transition-all flex items-center justify-center space-x-2 shadow-md flex-shrink-0"
         >
-          {lastSubmission ? (
-            <>
-              <Award className="w-4 h-4 text-yellow-300" />
-              <span>Xem Giấy Chứng Nhận ({lastSubmission.score}/100đ)</span>
-            </>
-          ) : (
-            <>
-              <span>Vào Bài Kiểm Tra</span>
-              <ArrowRight className="w-4 h-4" />
-            </>
-          )}
+          <span>Vào Bài Kiểm Tra</span>
+          <ArrowRight className="w-4 h-4" />
         </button>
       </div>
     </div>
