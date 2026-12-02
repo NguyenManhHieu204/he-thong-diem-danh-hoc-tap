@@ -27,19 +27,6 @@ export const AdminDashboard: React.FC = () => {
   const [submissions, setSubmissions] = useState<any[]>([]);
   const [batches, setBatches] = useState<any[]>([]);
   const [selectedBatchId, setSelectedBatchId] = useState<string>('');
-
-  const batchExams = useMemo(
-    () => examsList.filter((e: any) => !selectedBatchId || (e.batch_id || 'batch_1') === selectedBatchId),
-    [examsList, selectedBatchId]
-  );
-  const batchLectures = useMemo(
-    () => lectures.filter((l: any) => !selectedBatchId || (l.batch_id || 'batch_1') === selectedBatchId),
-    [lectures, selectedBatchId]
-  );
-  const batchSubmissions = useMemo(
-    () => submissions.filter((s: any) => !selectedBatchId || (s.batch_id || 'batch_1') === selectedBatchId),
-    [submissions, selectedBatchId]
-  );
   const { showAlert, showConfirm, showPrompt } = useDialogStore();
 
   // Users state
@@ -123,6 +110,19 @@ export const AdminDashboard: React.FC = () => {
 
   // Word Exam & Exams List state
   const [examsList, setExamsList] = useState<any[]>([]);
+
+  const batchExams = useMemo(
+    () => examsList.filter((e: any) => !selectedBatchId || (e.batch_id || 'batch_1') === selectedBatchId),
+    [examsList, selectedBatchId]
+  );
+  const batchLectures = useMemo(
+    () => lectures.filter((l: any) => !selectedBatchId || (l.batch_id || 'batch_1') === selectedBatchId),
+    [lectures, selectedBatchId]
+  );
+  const batchSubmissions = useMemo(
+    () => submissions.filter((s: any) => !selectedBatchId || (s.batch_id || 'batch_1') === selectedBatchId),
+    [submissions, selectedBatchId]
+  );
   const [expandedExamId, setExpandedExamId] = useState<string | null>(null);
   const [examTitle, setExamTitle] = useState('Đề kiểm tra nhận thức Nghị quyết');
   const [selectedExamLectureId, setSelectedExamLectureId] = useState<string>('bai-giang-01');
