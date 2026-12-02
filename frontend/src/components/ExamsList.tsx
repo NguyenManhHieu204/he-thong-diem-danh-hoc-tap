@@ -33,6 +33,7 @@ export const ExamsList: React.FC<ExamsListProps> = ({
   } = useStudyStore();
   const [showLockedModal, setShowLockedModal] = useState(false);
   const [allExams, setAllExams] = useState<Exam[]>([]);
+  const [examResults, setExamResults] = useState<Record<string, SubmissionResult>>({});
 
   React.useEffect(() => {
     // Đồng bộ thời gian học từ server khi vào trang kiểm tra
@@ -43,8 +44,25 @@ export const ExamsList: React.FC<ExamsListProps> = ({
       .catch(() => {});
 
     api.getExams()
-      .then((list) => {
-        if (Array.isArray(list)) setAllExams(list);
+      .then(async (list) => {
+        if (Array.isArray(list)) {
+          setAllExams(list);
+          const entries = await Promise.all(
+            list.map(async (ex) => {
+              try {
+                const res = await api.getMyResult(ex.id);
+                return res.has_submitted && res.submission ? [ex.id, res.submission] as const : null;
+              } catch {
+                return null;
+              }
+            })
+          );
+          const map: Record<string, SubmissionResult> = {};
+          for (const e of entries) {
+            if (e) map[e[0]] = e[1];
+          }
+          setExamResults(map);
+        }
       })
       .catch(() => {});
   }, []);
@@ -246,14 +264,34 @@ export const ExamsList: React.FC<ExamsListProps> = ({
             Danh Sách Đề Thi ({allExams.length})
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {allExams.map((item, idx) => (
+            {allExams.map((item, idx) => {
+              const sub = examResults[item.id];
+              const passed = sub?.status === 'PASSED';
+              return (
               <div
                 key={item.id}
                 className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <div className="font-bold text-sm text-slate-900 truncate">
-                    Đề {idx + 1}: {item.title}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-bold text-sm text-slate-900 truncate">
+                      Đề {idx + 1}: {item.title}
+                    </span>
+                    {sub ? (
+                      passed ? (
+                        <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-bold whitespace-nowrap">
+                          ✓ Hoàn thành ({sub.score}/100đ)
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-[10px] font-bold whitespace-nowrap">
+                          Chưa đạt ({sub.score}/100đ)
+                        </span>
+                      )
+                    ) : (
+                      <span className="px-2 py-0.5 bg-slate-200 text-slate-600 rounded-full text-[10px] font-bold whitespace-nowrap">
+                        Chưa làm
+                      </span>
+                    )}
                   </div>
                   <div className="text-xs text-slate-500 mt-0.5">
                     {item.questions?.length ?? 0} câu • {item.duration_minutes} phút • Đạt ≥ {(item as any).pass_score ?? 80}/100
@@ -268,12 +306,15 @@ export const ExamsList: React.FC<ExamsListProps> = ({
                       onStartExam(item);
                     }
                   }}
-                  className="shrink-0 py-2 px-3.5 bg-party-red hover:bg-party-redDark text-white text-xs font-bold rounded-xl transition-colors whitespace-nowrap"
+                  className={`shrink-0 py-2 px-3.5 text-white text-xs font-bold rounded-xl transition-colors whitespace-nowrap ${
+                    passed ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-party-red hover:bg-party-redDark'
+                  }`}
                 >
-                  Làm bài →
+                  {sub ? 'Xem kết quả' : 'Làm bài →'}
                 </button>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { QRCodeSVG } from 'qrcode.react';
+import { api } from '../api/client';
 import type { SubmissionResult } from '../types';
 import { Printer, CheckCircle2, XCircle, ShieldCheck, Check, Sparkles } from 'lucide-react';
 import { CertificateVerificationModal } from './CertificateVerificationModal';
@@ -14,6 +15,52 @@ interface CertificateProps {
 export const Certificate: React.FC<CertificateProps> = ({ result, onBackToLearning }) => {
   const isPassed = result?.status === 'PASSED';
   const [showVerifyModal, setShowVerifyModal] = useState(false);
+  const [examStats, setExamStats] = useState<{ total: number; passed: number } | null>(null);
+
+  useEffect(() => {
+    api.getExams()
+      .then(async (list) => {
+        if (!Array.isArray(list) || list.length === 0) return;
+        const results = await Promise.all(
+          list.map(async (ex) => {
+            try {
+              const r = await api.getMyResult(ex.id);
+              return r.has_submitted && r.submission?.status === 'PASSED';
+            } catch {
+              return false;
+            }
+          })
+        );
+        setExamStats({ total: list.length, passed: results.filter(Boolean).length });
+      })
+      .catch(() => {});
+  }, [result?.id]);
+
+  if (examStats && examStats.total > 1 && examStats.passed < examStats.total) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-10">
+        <div className="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8 text-center space-y-4">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center">
+            <ShieldCheck className="w-8 h-8 text-amber-600" />
+          </div>
+          <h2 className="text-lg sm:text-xl font-black text-slate-900">
+            Đã Hoàn Thành {examStats.passed} / {examStats.total} Bài Kiểm Tra
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Để được cấp <strong>Giấy Chứng Nhận Điện Tử</strong> của khóa học, đồng chí cần hoàn thành đạt yêu cầu (≥ 80/100 điểm) <strong>tất cả {examStats.total} bài kiểm tra</strong>.
+          </p>
+          <div className="pt-2">
+            <button
+              onClick={onBackToLearning}
+              className="px-5 py-2.5 bg-party-red hover:bg-party-redDark text-white text-xs sm:text-sm font-bold rounded-xl shadow-md transition-all"
+            >
+              Quay lại làm các bài kiểm tra còn lại
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!result) {
     return (
