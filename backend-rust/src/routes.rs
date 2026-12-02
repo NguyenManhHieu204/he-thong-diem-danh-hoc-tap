@@ -1668,6 +1668,7 @@ struct CreateLectureReq {
     description: Option<String>,
     video_url: String,
     key_points: Option<Vec<String>>,
+    batch_id: Option<String>,
 }
 
 async fn admin_create_lecture(
@@ -1681,7 +1682,7 @@ async fn admin_create_lecture(
     let lec_id = format!("bai-giang-{:02}-{}", order, &Uuid::new_v4().to_string()[..4]);
 
     let new_lec = crate::models::LectureDoc {
-        batch_id: None,
+        batch_id: req.batch_id.clone(),
         id: lec_id.clone(),
         order,
         title: req.title.trim().to_string(),

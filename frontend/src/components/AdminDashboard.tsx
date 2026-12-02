@@ -463,7 +463,8 @@ export const AdminDashboard: React.FC = () => {
           code: newLecCode.trim(),
           duration_minutes: newLecDuration,
           video_url: newLecVideoUrl.trim(),
-        });
+          batch_id: selectedBatchId || undefined,
+        } as any);
         await showAlert('Thành công', res.message || 'Đã thêm bài giảng vào MongoDB Atlas!', 'success');
       }
       setNewLecTitle('');
