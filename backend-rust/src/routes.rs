@@ -1807,7 +1807,7 @@ async fn admin_delete_submission(
         let mut store = state.store.write().await;
         store.submissions.retain(|s| s.id != sub_id);
     }
-    if let Some(db) = &state.db {
+    if let Some(db) = &state.mongo_db {
         let _ = db
             .collection::<mongodb::bson::Document>("submissions")
             .delete_one(mongodb::bson::doc! { "id": &sub_id })
