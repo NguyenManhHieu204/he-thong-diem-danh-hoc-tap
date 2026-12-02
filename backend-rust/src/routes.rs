@@ -937,7 +937,14 @@ async fn submit_exam(
     };
 
     let sub_id = Uuid::new_v4().to_string();
+    let active_batch_id = store
+        .batches
+        .iter()
+        .find(|b| b.status == "ACTIVE")
+        .map(|b| b.id.clone())
+        .or_else(|| Some("batch_1".to_string()));
     let sub_doc = SubmissionDoc {
+        batch_id: active_batch_id,
         id: sub_id.clone(),
         user_id: claims.sub.clone(),
         exam_id: exam_id.clone(),
@@ -1042,6 +1049,9 @@ pub fn admin_routes() -> Router<AppState> {
         .route("/api/admin/dashboard-stats", get(dashboard_stats))
         .route("/api/admin/submissions", get(list_submissions))
         .route("/api/admin/submissions/:sub_id", axum::routing::delete(admin_delete_submission))
+        .route("/api/admin/batches", get(admin_list_batches).post(admin_create_batch))
+        .route("/api/admin/batches/:batch_id/publish", post(admin_publish_batch))
+        .route("/api/admin/batches/:batch_id/lock", post(admin_lock_batch))
         .route("/api/admin/audit-logs", get(list_audit_logs))
         .route("/api/admin/users", get(list_users).post(admin_create_user))
         .route("/api/admin/users/:user_id/unlock", post(unlock_user))
@@ -1822,6 +1832,90 @@ async fn admin_delete_submission(
             .await;
     }
     Ok(Json(json!({"message": "Đã xóa kết quả thi thành công!"})))
+}
+
+#[derive(Deserialize)]
+struct CreateBatchReq {
+    name: String,
+}
+
+async fn admin_list_batches(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Json<Vec<crate::models::BatchDoc>>, (StatusCode, Json<serde_json::Value>)> {
+    let _claims = extract_admin(&headers, &state).await?;
+    let store = state.store.read().await;
+    Ok(Json(store.batches.clone()))
+}
+
+async fn admin_create_batch(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(req): Json<CreateBatchReq>,
+) -> Result<Json<crate::models::BatchDoc>, (StatusCode, Json<serde_json::Value>)> {
+    let _claims = extract_admin(&headers, &state).await?;
+    let name = req.name.trim().to_string();
+    if name.is_empty() {
+        return Err((StatusCode::BAD_REQUEST, Json(json!({"detail": "Tên đợt không được để trống."}))));
+    }
+    let batch = crate::models::BatchDoc {
+        id: format!("batch_{}", uuid::Uuid::new_v4().to_string().split('-').next().unwrap_or("x")),
+        name,
+        status: "DRAFT".to_string(),
+        created_at: Utc::now(),
+    };
+    {
+        let mut store = state.store.write().await;
+        store.batches.push(batch.clone());
+    }
+    if let Some(db) = &state.mongo_db {
+        let _ = db.collection::<crate::models::BatchDoc>("batches").insert_one(&batch, None).await;
+    }
+    Ok(Json(batch))
+}
+
+async fn admin_publish_batch(
+    State(state): State<AppState>,
+    Path(batch_id): Path<String>,
+    headers: HeaderMap,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
+    let _claims = extract_admin(&headers, &state).await?;
+    {
+        let mut store = state.store.write().await;
+        for b in &mut store.batches {
+            if b.id == batch_id {
+                b.status = "ACTIVE".to_string();
+            } else if b.status == "ACTIVE" {
+                b.status = "LOCKED".to_string();
+            }
+        }
+    }
+    if let Some(db) = &state.mongo_db {
+        let col = db.collection::<crate::models::BatchDoc>("batches");
+        let _ = col.update_many(mongodb::bson::doc! { "status": "ACTIVE" }, mongodb::bson::doc! { "$set": { "status": "LOCKED" } }, None).await;
+        let _ = col.update_one(mongodb::bson::doc! { "id": &batch_id }, mongodb::bson::doc! { "$set": { "status": "ACTIVE" } }, None).await;
+    }
+    Ok(Json(json!({"message": "Đã công bố đợt học tập!"})))
+}
+
+async fn admin_lock_batch(
+    State(state): State<AppState>,
+    Path(batch_id): Path<String>,
+    headers: HeaderMap,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
+    let _claims = extract_admin(&headers, &state).await?;
+    {
+        let mut store = state.store.write().await;
+        if let Some(b) = store.batches.iter_mut().find(|b| b.id == batch_id) {
+            b.status = "LOCKED".to_string();
+        }
+    }
+    if let Some(db) = &state.mongo_db {
+        let _ = db.collection::<crate::models::BatchDoc>("batches")
+            .update_one(mongodb::bson::doc! { "id": &batch_id }, mongodb::bson::doc! { "$set": { "status": "LOCKED" } }, None)
+            .await;
+    }
+    Ok(Json(json!({"message": "Đã khóa dữ liệu đợt học tập!"})))
 }
 
 async fn list_audit_logs(

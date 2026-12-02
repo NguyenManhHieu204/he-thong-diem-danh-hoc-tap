@@ -187,6 +187,25 @@ export const api = {
   },
 
   // 6. Quản trị viên (Admin Dashboard)
+  async getAdminBatches(): Promise<any[]> {
+    return request<any[]>('/api/admin/batches');
+  },
+
+  async createAdminBatch(name: string): Promise<any> {
+    return request<any>('/api/admin/batches', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    });
+  },
+
+  async publishAdminBatch(batchId: string): Promise<any> {
+    return request<any>(`/api/admin/batches/${batchId}/publish`, { method: 'POST' });
+  },
+
+  async lockAdminBatch(batchId: string): Promise<any> {
+    return request<any>(`/api/admin/batches/${batchId}/lock`, { method: 'POST' });
+  },
+
   async getAdminSubmissions(): Promise<any[]> {
     return request<any[]>('/api/admin/submissions');
   },

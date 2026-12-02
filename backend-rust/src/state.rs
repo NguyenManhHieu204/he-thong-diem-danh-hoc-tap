@@ -8,7 +8,7 @@ use futures::stream::TryStreamExt;
 
 use crate::config::Config;
 use crate::models::{
-    AttendanceDoc, ExamDoc, ExamSessionDoc, LectureDoc, QuestionDoc, SecurityLogDoc,
+    AttendanceDoc, BatchDoc, ExamDoc, ExamSessionDoc, LectureDoc, QuestionDoc, SecurityLogDoc,
     StudyProgressDoc, SubmissionDoc, UserDoc,
 };
 use crate::security::hash_password;
@@ -17,6 +17,7 @@ use crate::security::hash_password;
 pub struct InMemoryStore {
     pub users: Vec<UserDoc>,
     pub lectures: Vec<LectureDoc>,
+    pub batches: Vec<BatchDoc>,
     pub exams: Vec<ExamDoc>,
     pub attendances: Vec<AttendanceDoc>,
     pub study_progress: Vec<StudyProgressDoc>,
@@ -52,6 +53,11 @@ impl AppState {
                     if let Ok(cursor) = db.collection::<UserDoc>("users").find(None, None).await {
                         if let Ok(list) = cursor.try_collect::<Vec<UserDoc>>().await {
                             store.users = list;
+                        }
+                    }
+                    if let Ok(cursor) = db.collection::<BatchDoc>("batches").find(None, None).await {
+                        if let Ok(list) = cursor.try_collect::<Vec<BatchDoc>>().await {
+                            store.batches = list;
                         }
                     }
                     if let Ok(cursor) = db.collection::<ExamDoc>("exams").find(None, None).await {
@@ -158,6 +164,15 @@ impl AppState {
         }
 
         // Seed 4 bài giảng mẫu có video xem được thật nếu chưa có
+        if store.batches.is_empty() {
+            store.batches.push(BatchDoc {
+                id: "batch_1".to_string(),
+                name: "Đợt 1".to_string(),
+                status: "ACTIVE".to_string(),
+                created_at: Utc::now(),
+            });
+        }
+
         if store.lectures.is_empty() {
             let sample_lectures = vec![
                 LectureDoc {

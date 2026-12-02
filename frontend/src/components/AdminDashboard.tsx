@@ -25,6 +25,8 @@ import {
 export const AdminDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'word_exam' | 'exams_list' | 'users' | 'lectures' | 'results'>('word_exam');
   const [submissions, setSubmissions] = useState<any[]>([]);
+  const [batches, setBatches] = useState<any[]>([]);
+  const [selectedBatchId, setSelectedBatchId] = useState<string>('');
   const { showAlert, showConfirm, showPrompt } = useDialogStore();
 
   // Users state
@@ -273,6 +275,13 @@ export const AdminDashboard: React.FC = () => {
       const data = await api.getAdminUsers();
       setUsers(data);
       api.getAdminSubmissions().then(setSubmissions).catch(() => {});
+      api.getAdminBatches().then((bList) => {
+        if (Array.isArray(bList)) {
+          setBatches(bList);
+          const active = bList.find((b: any) => b.status === 'ACTIVE') || bList[0];
+          if (active && !selectedBatchId) setSelectedBatchId(active.id);
+        }
+      }).catch(() => {});
     } catch (err) {
       console.error(err);
     } finally {
@@ -1444,7 +1453,9 @@ export const AdminDashboard: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {submissions.map((s) => (
+                  {submissions
+                    .filter((s) => !selectedBatchId || (s.batch_id || 'batch_1') === selectedBatchId)
+                    .map((s) => (
                     <tr key={s.id} className="hover:bg-slate-50/80">
                       <td className="py-3 px-3 font-bold text-slate-900">{s.full_name}</td>
                       <td className="py-3 px-3 text-slate-600">{s.branch_name || s.branch_id}</td>

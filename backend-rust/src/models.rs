@@ -9,6 +9,14 @@ pub struct Branch {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BatchDoc {
+    pub id: String,
+    pub name: String,
+    pub status: String, // "ACTIVE" | "LOCKED" | "DRAFT"
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UserDoc {
     pub id: String,
     pub phone: String,
@@ -113,6 +121,8 @@ pub struct SubmissionDoc {
     pub correct_count: usize,
     pub total_questions: usize,
     pub certificate_code: Option<String>,
+    #[serde(default)]
+    pub batch_id: Option<String>,
     pub certificate_hash: Option<String>,
     pub certificate_data: Option<CertificateData>,
 }
