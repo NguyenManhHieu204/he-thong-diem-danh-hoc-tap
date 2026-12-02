@@ -122,6 +122,8 @@ export const App: React.FC = () => {
     }
     if (selectedExam) {
       setExam(selectedExam);
+    } else {
+      setExam(null);
     }
     setActiveExamLectureId(lectureId || null);
     setCurrentTab('exam_taking');
