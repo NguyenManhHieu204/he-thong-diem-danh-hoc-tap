@@ -1805,6 +1805,9 @@ async fn admin_delete_submission(
     let _claims = extract_admin(&headers, &state).await?;
     {
         let mut store = state.store.write().await;
+        if let Some(sub) = store.submissions.iter().find(|s| s.id == sub_id).cloned() {
+            store.exam_sessions.retain(|es| !(es.user_id == sub.user_id && es.exam_id == sub.exam_id));
+        }
         store.submissions.retain(|s| s.id != sub_id);
     }
     if let Some(db) = &state.mongo_db {
