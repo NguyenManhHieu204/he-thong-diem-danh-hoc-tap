@@ -557,7 +557,15 @@ pub fn lecture_routes() -> Router<AppState> {
 
 async fn list_lectures(State(state): State<AppState>) -> Json<Vec<crate::models::LectureDoc>> {
     let store = state.store.read().await;
-    let mut list = store.lectures.clone();
+    let Some(active_bid) = store.batches.iter().find(|b| b.status == "ACTIVE").map(|b| b.id.as_str()) else {
+        return Json(Vec::new());
+    };
+    let mut list: Vec<crate::models::LectureDoc> = store
+        .lectures
+        .iter()
+        .filter(|l| l.batch_id.as_deref().unwrap_or("batch_1") == active_bid)
+        .cloned()
+        .collect();
     list.sort_by_key(|l| l.order);
     Json(list)
 }
@@ -677,7 +685,16 @@ async fn list_public_exams(
 ) -> Result<Json<Vec<crate::models::ExamDoc>>, (StatusCode, Json<serde_json::Value>)> {
     let _claims = extract_user(&headers, &state).await?;
     let store = state.store.read().await;
-    Ok(Json(store.exams.clone()))
+    let Some(active_bid) = store.batches.iter().find(|b| b.status == "ACTIVE").map(|b| b.id.as_str()) else {
+        return Ok(Json(Vec::new()));
+    };
+    let list: Vec<crate::models::ExamDoc> = store
+        .exams
+        .iter()
+        .filter(|e| e.batch_id.as_deref().unwrap_or("batch_1") == active_bid)
+        .cloned()
+        .collect();
+    Ok(Json(list))
 }
 
 async fn get_active_exam(

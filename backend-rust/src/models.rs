@@ -152,4 +152,6 @@ pub struct LectureDoc {
     pub description: String,
     pub video_url: String,
     pub key_points: Vec<String>,
+    #[serde(default)]
+    pub batch_id: Option<String>,
 }
