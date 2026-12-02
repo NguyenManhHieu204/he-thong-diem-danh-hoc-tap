@@ -613,7 +613,7 @@ export const AdminDashboard: React.FC = () => {
           </div>
           <div>
             <p className="text-xs font-semibold text-slate-500">Chuyên đề bài giảng</p>
-            <p className="text-2xl font-black text-slate-900">{lectures.length} chuyên đề</p>
+            <p className="text-2xl font-black text-slate-900">{batchLectures.length} chuyên đề</p>
           </div>
         </div>
 
