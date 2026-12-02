@@ -891,7 +891,7 @@ export const AdminDashboard: React.FC = () => {
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
                 <h3 className="text-lg font-black text-slate-900">
-                  Danh Sách Bộ Đề & Ngân Hàng Câu Hỏi ({examsList.length})
+                  Danh Sách Bộ Đề & Ngân Hàng Câu Hỏi ({batchExams.length})
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Quản lý các bộ đề đã lưu trong Database, xem chi tiết câu hỏi hoặc chọn đề đang mở thi
@@ -899,11 +899,11 @@ export const AdminDashboard: React.FC = () => {
               </div>
             </div>
 
-            {examsList.length === 0 ? (
+            {batchExams.length === 0 ? (
               <div className="py-8 text-center text-xs text-slate-400">Chưa có bộ đề thi nào.</div>
             ) : (
               <div className="space-y-3">
-                {examsList.map((ex) => {
+                {batchExams.map((ex) => {
                   const isExpanded = expandedExamId === ex.id;
                   return (
                     <div key={ex.id} className="rounded-2xl border border-slate-200 bg-slate-50/70 overflow-hidden">

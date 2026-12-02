@@ -117,6 +117,12 @@ export const ExamsList: React.FC<ExamsListProps> = ({
 
       {/* Thẻ Bài kiểm tra chi tiết */}
       {allExams.length === 0 && (
+        <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200 text-center space-y-2">
+          <p className="text-sm font-bold text-slate-700">Chưa có bài kiểm tra nào trong đợt học tập này.</p>
+          <p className="text-xs text-slate-500">Vui lòng quay lại sau khi Quản trị viên cập nhật bộ đề mới.</p>
+        </div>
+      )}
+      {false && (
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center space-x-2">
