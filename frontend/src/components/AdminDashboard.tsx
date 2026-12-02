@@ -141,6 +141,8 @@ export const AdminDashboard: React.FC = () => {
   const [newLecTitle, setNewLecTitle] = useState('');
   const [newLecCode, setNewLecCode] = useState('CHUYÊN ĐỀ 05');
   const [newLecVideoUrl, setNewLecVideoUrl] = useState('https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4');
+  const [newLecDesc, setNewLecDesc] = useState('');
+  const [newLecKeyPoints, setNewLecKeyPoints] = useState('');
   const [newLecDuration, setNewLecDuration] = useState(25);
   const [uploadingVideo, setUploadingVideo] = useState(false);
 
@@ -449,20 +451,26 @@ export const AdminDashboard: React.FC = () => {
     if (!newLecTitle.trim() || !newLecVideoUrl.trim()) return;
     try {
       if (editingLectureId) {
+        const kp = newLecKeyPoints.split('\n').map((s) => s.trim()).filter(Boolean);
         const res = await api.updateAdminLecture(editingLectureId, {
           title: newLecTitle.trim(),
           code: newLecCode.trim(),
           duration_minutes: newLecDuration,
           video_url: newLecVideoUrl.trim(),
-        });
+          description: newLecDesc.trim() || undefined,
+          key_points: kp.length > 0 ? kp : undefined,
+        } as any);
         await showAlert('Thành công', res.message || 'Đã cập nhật bài giảng vào MongoDB Atlas!', 'success');
         setEditingLectureId(null);
       } else {
+        const kp = newLecKeyPoints.split('\n').map((s) => s.trim()).filter(Boolean);
         const res = await api.createAdminLecture({
           title: newLecTitle.trim(),
           code: newLecCode.trim(),
           duration_minutes: newLecDuration,
           video_url: newLecVideoUrl.trim(),
+          description: newLecDesc.trim() || undefined,
+          key_points: kp.length > 0 ? kp : undefined,
           batch_id: selectedBatchId || undefined,
         } as any);
         await showAlert('Thành công', res.message || 'Đã thêm bài giảng vào MongoDB Atlas!', 'success');
@@ -479,6 +487,8 @@ export const AdminDashboard: React.FC = () => {
     setNewLecTitle(lec.title);
     setNewLecCode(lec.code);
     setNewLecVideoUrl(lec.video_url);
+    setNewLecDesc(lec.description || '');
+    setNewLecKeyPoints(Array.isArray(lec.key_points) ? lec.key_points.join('\n') : '');
     setNewLecDuration(lec.duration_minutes);
   };
 
@@ -487,6 +497,8 @@ export const AdminDashboard: React.FC = () => {
     setNewLecTitle('');
     setNewLecCode('CHUYÊN ĐỀ 05');
     setNewLecVideoUrl('https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4');
+    setNewLecDesc('');
+    setNewLecKeyPoints('');
     setNewLecDuration(25);
   };
 
