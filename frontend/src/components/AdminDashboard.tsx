@@ -1455,7 +1455,7 @@ export const AdminDashboard: React.FC = () => {
                               await api.deleteAdminSubmission(s.id);
                               setSubmissions((prev) => prev.filter((item) => item.id !== s.id));
                             } catch (err: any) {
-                              await showAlert('Lỗi', err.message || 'Không thể xóa kết quả thi.', 'error');
+                              await showAlert('Lỗi', err.message || 'Không thể xóa kết quả thi.', 'danger');
                             }
                           }}
                           className="inline-flex items-center space-x-1 px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-[11px] font-bold transition-colors"
