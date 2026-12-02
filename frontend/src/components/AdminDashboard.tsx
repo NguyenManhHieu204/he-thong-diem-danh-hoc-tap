@@ -642,7 +642,7 @@ export const AdminDashboard: React.FC = () => {
           >
             {batches.map((b: any) => (
               <option key={b.id} value={b.id}>
-                {b.name} {b.status === 'ACTIVE' ? '(Đang công bố)' : b.status === 'LOCKED' ? '(Đã khóa)' : '(Nháp)'}
+                {b.id === 'batch_1' ? 'Đợt 1' : b.name} {b.status === 'ACTIVE' ? '(Đang công bố)' : b.status === 'LOCKED' ? '(Đã khóa)' : '(Nháp)'}
               </option>
             ))}
           </select>
@@ -754,7 +754,7 @@ export const AdminDashboard: React.FC = () => {
                   onChange={(e) => setSelectedExamLectureId(e.target.value)}
                   className="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-party-red"
                 >
-                  {lectures.map((l) => (
+                  {batchLectures.map((l) => (
                     <option key={l.id} value={l.id}>
                       {l.code} — {l.title}
                     </option>
@@ -1056,7 +1056,7 @@ export const AdminDashboard: React.FC = () => {
                                   }
                                   className="sm:col-span-4 px-3 py-1.5 bg-white border border-amber-300 rounded-lg font-semibold text-slate-800"
                                 >
-                                  {lectures.map((l) => (
+                                  {batchLectures.map((l) => (
                                     <option key={l.id} value={l.id}>
                                       {l.code} — {l.title}
                                     </option>
@@ -1470,7 +1470,7 @@ export const AdminDashboard: React.FC = () => {
           </form>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {lectures.map((l) => (
+            {batchLectures.map((l) => (
               <div key={l.id} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between text-xs gap-3">
                 <div className="space-y-0.5 pr-2">
                   <span className="text-[10px] font-black text-party-red uppercase">{l.code}</span>
