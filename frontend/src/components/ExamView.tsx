@@ -5,11 +5,12 @@ import { Clock, AlertCircle, Send, Loader2, ArrowLeft } from 'lucide-react';
 
 interface ExamViewProps {
   lectureId?: string | null;
+  selectedExam?: Exam | null;
   onExamSubmitted: (result: SubmissionResult) => void;
   onBackToLearning: () => void;
 }
 
-export const ExamView: React.FC<ExamViewProps> = ({ lectureId, onExamSubmitted, onBackToLearning }) => {
+export const ExamView: React.FC<ExamViewProps> = ({ lectureId, selectedExam, onExamSubmitted, onBackToLearning }) => {
   const [exam, setExam] = useState<Exam | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
@@ -34,7 +35,7 @@ export const ExamView: React.FC<ExamViewProps> = ({ lectureId, onExamSubmitted, 
     setError(null);
     try {
       // 1. Tải đề thi từ server theo đúng chuyên đề (TUYỆT ĐỐI KHÔNG CÓ correct_answer)
-      const examData = await api.getActiveExam(lectureId || undefined);
+      const examData = selectedExam || (await api.getActiveExam(lectureId || undefined));
       setExam(examData);
 
       // 2. Kiểm tra xem người dùng đã từng nộp bài thi này chưa

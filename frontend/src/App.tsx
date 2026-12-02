@@ -221,6 +221,7 @@ export const App: React.FC = () => {
         {currentTab === 'exam_taking' && (
           <ExamView
             lectureId={activeExamLectureId}
+            selectedExam={exam}
             onExamSubmitted={handleExamSubmitted}
             onBackToLearning={handleGoToExams}
           />
