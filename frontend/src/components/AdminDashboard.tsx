@@ -1425,7 +1425,7 @@ export const AdminDashboard: React.FC = () => {
                       <td className="py-3 px-3 font-bold text-slate-900">{s.full_name}</td>
                       <td className="py-3 px-3 text-slate-600">{s.branch_name || s.branch_id}</td>
                       <td className="py-3 px-3 text-slate-700">
-                        {exams.find((e) => e.id === s.exam_id)?.title || s.exam_title || s.exam_id}
+                        {examsList.find((e: any) => e.id === s.exam_id)?.title || s.exam_title || s.exam_id}
                       </td>
                       <td className="py-3 px-3 font-black text-slate-900">{s.score}/100</td>
                       <td className="py-3 px-3 whitespace-nowrap">
