@@ -165,7 +165,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 <span>Bài học hoàn thành</span>
               </div>
               <div className="text-xl sm:text-2xl font-black text-white">
-                {completedLectures.length} / {LECTURES_DATA.length} <span className="text-sm font-semibold">bài</span>
+                {completedLectures.length} / {lectures.length} <span className="text-sm font-semibold">bài</span>
               </div>
               <div className="text-[11px] text-red-100">
                 {examStats.total > 0 ? (
