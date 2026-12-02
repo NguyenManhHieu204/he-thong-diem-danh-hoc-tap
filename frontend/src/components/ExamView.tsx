@@ -46,7 +46,7 @@ export const ExamView: React.FC<ExamViewProps> = ({ lectureId, onExamSubmitted, 
 
       // 3. Kích hoạt phiên làm bài và lấy Đồng hồ Server chính xác
       const session = await api.startExam(examData.id);
-      setTimeLeft(session.duration_seconds);
+      setTimeLeft(session.duration_seconds > 0 ? session.duration_seconds : (exam?.duration_minutes || 15) * 60);
 
       // Chạy đồng hồ đếm ngược
       if (timerRef.current) clearInterval(timerRef.current);
