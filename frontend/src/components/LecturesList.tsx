@@ -26,12 +26,12 @@ export const LecturesList: React.FC<LecturesListProps> = ({
     canTakeExam 
   } = useStudyStore();
 
-  const [lectures, setLectures] = useState<Lecture[]>(LECTURES_DATA);
+  const [lectures, setLectures] = useState<Lecture[]>([]);
 
   useEffect(() => {
     api.getLectures()
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) setLectures(data);
+        if (Array.isArray(data)) setLectures(data);
       })
       .catch(() => {});
   }, []);

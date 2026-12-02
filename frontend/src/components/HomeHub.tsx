@@ -37,7 +37,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 }) => {
   const { user } = useAuthStore();
   const [attendance, setAttendance] = useState<AttendanceStatus | null>(null);
-  const [lectures, setLectures] = useState<Lecture[]>(LECTURES_DATA);
+  const [lectures, setLectures] = useState<Lecture[]>([]);
   const [activeExam, setActiveExam] = useState<any | null>(null);
   const [examStats, setExamStats] = useState<{ total: number; passed: number }>({ total: 0, passed: 0 });
 
@@ -57,7 +57,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 
     api.getLectures()
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) setLectures(data);
+        if (Array.isArray(data)) setLectures(data);
       })
       .catch(() => {});
 
