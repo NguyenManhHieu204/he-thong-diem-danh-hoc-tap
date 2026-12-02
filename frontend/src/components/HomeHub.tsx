@@ -187,7 +187,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
           <div>
             <h2 className="text-lg sm:text-xl font-black text-slate-900 uppercase tracking-tight flex items-center space-x-2">
               <Video className="w-5 h-5 text-party-red" />
-              <span>Danh Sách Bài Học Nghị Quyết ({LECTURES_DATA.length} Chuyên Đề)</span>
+              <span>Danh Sách Bài Học Nghị Quyết ({lectures.length} Chuyên Đề)</span>
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Bấm trực tiếp vào từng bài học bên dưới để mở video bài giảng và tài liệu
