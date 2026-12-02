@@ -1289,38 +1289,47 @@ export const AdminDashboard: React.FC = () => {
                       <td className="py-3.5 px-3 font-mono font-semibold text-slate-700">{u.phone}</td>
                       <td className="py-3.5 px-3 text-slate-600">{u.branch_name}</td>
                       <td className="py-3.5 px-3 min-w-[170px]">
+                        {(() => {
+                          const batchLecIds = new Set(batchLectures.map((bl: any) => bl.id));
+                          const batchProg = (u.lecture_progress || []).filter((lp: any) => batchLecIds.has(lp.lecture_id));
+                          const total = batchLectures.length;
+                          const completed = batchProg.filter((lp: any) => lp.is_completed).length;
+                          const pct = total > 0 ? Math.round((completed * 100) / total) : 0;
+                          return (
                         <div className="space-y-1">
                           <div className="flex items-center justify-between text-[11px] font-bold">
                             <span className="text-slate-700">
-                              {u.completed_lectures_count ?? 0}/{u.total_lectures ?? 0} bài
+                              {completed}/{total} bài
                             </span>
                             <span className={
-                              (u.completion_percent ?? 0) >= 100
+                              pct >= 100
                                 ? 'text-emerald-600'
-                                : (u.completion_percent ?? 0) > 0
+                                : pct > 0
                                 ? 'text-amber-600'
                                 : 'text-slate-400'
                             }>
-                              {u.completion_percent ?? 0}%
+                              {pct}%
                             </span>
                           </div>
                           <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all ${
-                                (u.completion_percent ?? 0) >= 100
+                                pct >= 100
                                   ? 'bg-emerald-500'
                                   : 'bg-party-red'
                               }`}
-                              style={{ width: `${u.completion_percent ?? 0}%` }}
+                              style={{ width: `${pct}%` }}
                             />
                           </div>
                           <button
-                            onClick={() => setProgressUser(u)}
+                            onClick={() => setProgressUser({ ...u, lecture_progress: batchProg, completed_lectures_count: completed, total_lectures: total, completion_percent: pct })}
                             className="text-[11px] font-bold text-blue-600 hover:text-blue-800 hover:underline"
                           >
                             Xem chi tiết bài học →
                           </button>
                         </div>
+                          );
+                        })()}
                       </td>
                       <td className="py-3.5 px-3 whitespace-nowrap text-xs">
                         {u.attendance_by_date?.[attendanceDate] ? (
