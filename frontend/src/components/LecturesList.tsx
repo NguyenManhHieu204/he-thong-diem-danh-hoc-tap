@@ -64,7 +64,7 @@ export const LecturesList: React.FC<LecturesListProps> = ({
             <span>CHƯƠNG TRÌNH HỌC TẬP CHÍNH THỨC</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Kho Bài Giảng Quán Triệt Nghị Quyết ({LECTURES_DATA.length} Chuyên Đề)
+            Kho Bài Giảng Quán Triệt Nghị Quyết ({lectures.length} Chuyên Đề)
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
             Gồm 4 chuyên đề trọng tâm Hội nghị Trung ương 8 khóa XIII. Đồng chí chọn từng bài giảng để xem video bài giảng trực tuyến và nghiên cứu văn kiện cốt lõi.
@@ -88,7 +88,7 @@ export const LecturesList: React.FC<LecturesListProps> = ({
 
       {/* Danh sách 4 bài giảng */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {LECTURES_DATA.map((lecture) => {
+        {lectures.map((lecture) => {
           const isCompleted = completedLectures.includes(lecture.id);
           const watchedSecs = watchedSeconds[lecture.id] || 0;
           const watchedMins = Math.floor(watchedSecs / 60);
