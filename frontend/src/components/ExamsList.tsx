@@ -34,6 +34,7 @@ export const ExamsList: React.FC<ExamsListProps> = ({
   const [showLockedModal, setShowLockedModal] = useState(false);
   const [allExams, setAllExams] = useState<Exam[]>([]);
   const [examResults, setExamResults] = useState<Record<string, SubmissionResult>>({});
+  const [batchMeta, setBatchMeta] = useState<any | null>(null);
 
   React.useEffect(() => {
     // Đồng bộ thời gian học từ server khi vào trang kiểm tra
@@ -43,6 +44,7 @@ export const ExamsList: React.FC<ExamsListProps> = ({
       })
       .catch(() => {});
 
+    api.getActiveBatch().then(setBatchMeta).catch(() => {});
     api.getExams()
       .then(async (list) => {
         if (Array.isArray(list)) {
@@ -108,10 +110,10 @@ export const ExamsList: React.FC<ExamsListProps> = ({
           <span>KIỂM TRA ĐÁNH GIÁ NHẬN THỨC</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          Danh Mục Bài Kiểm Tra Nhận Thức Nghị Quyết
+          {batchMeta?.exams_title || 'Danh Mục Bài Kiểm Tra Nhận Thức Nghị Quyết'}
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
-          Bài kiểm tra nhận thức được tổ chức theo hình thức trắc nghiệm trực tuyến nhằm đánh giá mức độ tiếp thu và hiểu biết của cán bộ, Đảng viên sau khi hoàn thành các chuyên đề bài giảng.
+          {batchMeta?.exams_subtitle || 'Bài kiểm tra nhận thức được tổ chức theo hình thức trắc nghiệm trực tuyến nhằm đánh giá mức độ tiếp thu và hiểu biết của cán bộ, Đảng viên sau khi hoàn thành các chuyên đề bài giảng.'}
         </p>
       </div>
 

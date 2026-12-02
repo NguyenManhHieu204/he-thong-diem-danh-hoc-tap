@@ -27,6 +27,7 @@ export const AdminDashboard: React.FC = () => {
   const [submissions, setSubmissions] = useState<any[]>([]);
   const [batches, setBatches] = useState<any[]>([]);
   const [selectedBatchId, setSelectedBatchId] = useState<string>('');
+  const [editingBatchMeta, setEditingBatchMeta] = useState<any | null>(null);
   const { showAlert, showConfirm, showPrompt } = useDialogStore();
 
   // Users state
@@ -648,6 +649,24 @@ export const AdminDashboard: React.FC = () => {
           </select>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const cur = batches.find((b: any) => b.id === selectedBatchId);
+              if (!cur) return;
+              setEditingBatchMeta({
+                id: cur.id,
+                name: cur.id === 'batch_1' ? 'Đợt 1' : cur.name,
+                lectures_title: cur.lectures_title || 'Kho Bài Giảng Quán Triệt Nghị Quyết',
+                lectures_subtitle: cur.lectures_subtitle || 'Đồng chí chọn từng bài giảng để xem video bài giảng trực tuyến và nghiên cứu văn kiện cốt lõi.',
+                exams_title: cur.exams_title || 'Danh Mục Bài Kiểm Tra Nhận Thức Nghị Quyết',
+                exams_subtitle: cur.exams_subtitle || 'Bài kiểm tra nhận thức được tổ chức theo hình thức trắc nghiệm trực tuyến nhằm đánh giá mức độ tiếp thu và hiểu biết của cán bộ, Đảng viên sau khi hoàn thành các chuyên đề bài giảng.',
+              });
+            }}
+            className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold transition-colors"
+          >
+            ✎ Tùy chỉnh tiêu đề
+          </button>
           <button
             type="button"
             onClick={async () => {
@@ -1593,6 +1612,86 @@ export const AdminDashboard: React.FC = () => {
               </table>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Modal Tùy chỉnh tiêu đề Kho Bài Giảng & Danh Mục Bài Kiểm Tra theo Đợt */}
+      {editingBatchMeta && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-100">
+            <h3 className="text-base font-black text-slate-900">
+              Tùy chỉnh tiêu đề: {editingBatchMeta.name}
+            </h3>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Tiêu đề Kho Bài Giảng</label>
+                <input
+                  type="text"
+                  value={editingBatchMeta.lectures_title}
+                  onChange={(e) => setEditingBatchMeta({ ...editingBatchMeta, lectures_title: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Mô tả Kho Bài Giảng</label>
+                <textarea
+                  rows={2}
+                  value={editingBatchMeta.lectures_subtitle}
+                  onChange={(e) => setEditingBatchMeta({ ...editingBatchMeta, lectures_subtitle: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Tiêu đề Danh Mục Bài Kiểm Tra</label>
+                <input
+                  type="text"
+                  value={editingBatchMeta.exams_title}
+                  onChange={(e) => setEditingBatchMeta({ ...editingBatchMeta, exams_title: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Mô tả Danh Mục Bài Kiểm Tra</label>
+                <textarea
+                  rows={2}
+                  value={editingBatchMeta.exams_subtitle}
+                  onChange={(e) => setEditingBatchMeta({ ...editingBatchMeta, exams_subtitle: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingBatchMeta(null)}
+                className="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-xl"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await api.updateAdminBatch(editingBatchMeta.id, {
+                      lectures_title: editingBatchMeta.lectures_title,
+                      lectures_subtitle: editingBatchMeta.lectures_subtitle,
+                      exams_title: editingBatchMeta.exams_title,
+                      exams_subtitle: editingBatchMeta.exams_subtitle,
+                    });
+                    const updated = await api.getAdminBatches();
+                    setBatches(updated);
+                    setEditingBatchMeta(null);
+                    await showAlert('Thành công', 'Đã lưu tiêu đề tùy chỉnh cho đợt học tập!', 'success');
+                  } catch (err: any) {
+                    await showAlert('Lỗi', err.message || 'Không thể lưu tiêu đề.', 'danger');
+                  }
+                }}
+                className="px-4 py-2 text-xs font-bold text-white bg-party-red hover:bg-party-redDark rounded-xl"
+              >
+                Lưu tiêu đề
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

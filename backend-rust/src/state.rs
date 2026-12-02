@@ -171,6 +171,10 @@ impl AppState {
                 name: "Äá»£t 1".to_string(),
                 status: "ACTIVE".to_string(),
                 created_at: Utc::now(),
+                lectures_title: None,
+                lectures_subtitle: None,
+                exams_title: None,
+                exams_subtitle: None,
             });
         }
 

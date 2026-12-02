@@ -550,9 +550,26 @@ struct HeartbeatReq {
 
 pub fn lecture_routes() -> Router<AppState> {
     Router::new()
+        .route("/api/batches/active", get(get_active_batch_public))
         .route("/api/lectures", get(list_lectures))
         .route("/api/lectures/:lecture_id/heartbeat", post(record_heartbeat))
         .route("/api/lectures/progress", get(get_progress))
+}
+
+async fn get_active_batch_public(State(state): State<AppState>) -> Json<serde_json::Value> {
+    let store = state.store.read().await;
+    if let Some(b) = store.batches.iter().find(|b| b.status == "ACTIVE") {
+        Json(json!({
+            "id": b.id,
+            "name": b.name,
+            "lectures_title": b.lectures_title,
+            "lectures_subtitle": b.lectures_subtitle,
+            "exams_title": b.exams_title,
+            "exams_subtitle": b.exams_subtitle,
+        }))
+    } else {
+        Json(json!(null))
+    }
 }
 
 async fn list_lectures(State(state): State<AppState>) -> Json<Vec<crate::models::LectureDoc>> {
@@ -1067,6 +1084,7 @@ pub fn admin_routes() -> Router<AppState> {
         .route("/api/admin/submissions", get(list_submissions))
         .route("/api/admin/submissions/:sub_id", axum::routing::delete(admin_delete_submission))
         .route("/api/admin/batches", get(admin_list_batches).post(admin_create_batch))
+        .route("/api/admin/batches/:batch_id", axum::routing::put(admin_update_batch))
         .route("/api/admin/batches/:batch_id/publish", post(admin_publish_batch))
         .route("/api/admin/batches/:batch_id/lock", post(admin_lock_batch))
         .route("/api/admin/audit-logs", get(list_audit_logs))
@@ -1882,6 +1900,10 @@ async fn admin_create_batch(
         name,
         status: "DRAFT".to_string(),
         created_at: Utc::now(),
+        lectures_title: None,
+        lectures_subtitle: None,
+        exams_title: None,
+        exams_subtitle: None,
     };
     {
         let mut store = state.store.write().await;
@@ -1935,6 +1957,50 @@ async fn admin_lock_batch(
             .await;
     }
     Ok(Json(json!({"message": "Đã khóa dữ liệu đợt học tập!"})))
+}
+
+#[derive(Deserialize)]
+struct UpdateBatchReq {
+    lectures_title: Option<String>,
+    lectures_subtitle: Option<String>,
+    exams_title: Option<String>,
+    exams_subtitle: Option<String>,
+}
+
+async fn admin_update_batch(
+    State(state): State<AppState>,
+    Path(batch_id): Path<String>,
+    headers: HeaderMap,
+    Json(req): Json<UpdateBatchReq>,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
+    let _claims = extract_admin(&headers, &state).await?;
+    {
+        let mut store = state.store.write().await;
+        if let Some(b) = store.batches.iter_mut().find(|b| b.id == batch_id) {
+            b.lectures_title = req.lectures_title.clone();
+            b.lectures_subtitle = req.lectures_subtitle.clone();
+            b.exams_title = req.exams_title.clone();
+            b.exams_subtitle = req.exams_subtitle.clone();
+        }
+    }
+    if let Some(db) = &state.mongo_db {
+        let _ = db
+            .collection::<crate::models::BatchDoc>("batches")
+            .update_one(
+                mongodb::bson::doc! { "id": &batch_id },
+                mongodb::bson::doc! {
+                    "$set": {
+                        "lectures_title": req.lectures_title,
+                        "lectures_subtitle": req.lectures_subtitle,
+                        "exams_title": req.exams_title,
+                        "exams_subtitle": req.exams_subtitle,
+                    }
+                },
+                None,
+            )
+            .await;
+    }
+    Ok(Json(json!({"message": "Đã cập nhật tiêu đề đợt học tập!"})))
 }
 
 async fn list_audit_logs(

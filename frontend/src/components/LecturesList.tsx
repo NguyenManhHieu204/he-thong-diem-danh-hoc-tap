@@ -27,6 +27,7 @@ export const LecturesList: React.FC<LecturesListProps> = ({
   } = useStudyStore();
 
   const [lectures, setLectures] = useState<Lecture[]>([]);
+  const [batchMeta, setBatchMeta] = useState<any | null>(null);
 
   useEffect(() => {
     api.getLectures()
@@ -34,6 +35,7 @@ export const LecturesList: React.FC<LecturesListProps> = ({
         if (Array.isArray(data)) setLectures(data);
       })
       .catch(() => {});
+    api.getActiveBatch().then(setBatchMeta).catch(() => {});
   }, []);
 
   const totalMinutes = getTotalWatchedMinutes();
@@ -75,10 +77,10 @@ export const LecturesList: React.FC<LecturesListProps> = ({
             <span>CHƯƠNG TRÌNH HỌC TẬP CHÍNH THỨC</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Kho Bài Giảng Quán Triệt Nghị Quyết ({lectures.length} Chuyên Đề)
+            {batchMeta?.lectures_title || 'Kho Bài Giảng Quán Triệt Nghị Quyết'} ({lectures.length} Chuyên Đề)
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
-            Gồm 4 chuyên đề trọng tâm Hội nghị Trung ương 8 khóa XIII. Đồng chí chọn từng bài giảng để xem video bài giảng trực tuyến và nghiên cứu văn kiện cốt lõi.
+            {batchMeta?.lectures_subtitle || 'Đồng chí chọn từng bài giảng để xem video bài giảng trực tuyến và nghiên cứu văn kiện cốt lõi.'}
           </p>
         </div>
 

@@ -14,6 +14,14 @@ pub struct BatchDoc {
     pub name: String,
     pub status: String, // "ACTIVE" | "LOCKED" | "DRAFT"
     pub created_at: DateTime<Utc>,
+    #[serde(default)]
+    pub lectures_title: Option<String>,
+    #[serde(default)]
+    pub lectures_subtitle: Option<String>,
+    #[serde(default)]
+    pub exams_title: Option<String>,
+    #[serde(default)]
+    pub exams_subtitle: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
