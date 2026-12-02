@@ -56,6 +56,8 @@ pub struct ExamDoc {
     pub passing_score: i32,
     pub is_active: bool,
     pub questions: Vec<QuestionDoc>,
+    #[serde(default)]
+    pub batch_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

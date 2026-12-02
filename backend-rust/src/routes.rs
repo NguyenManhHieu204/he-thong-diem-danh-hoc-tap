@@ -1606,6 +1606,7 @@ async fn create_exam(
     let exam_id = Uuid::new_v4().to_string();
     let total = req.questions.len();
     let new_exam = crate::models::ExamDoc {
+        batch_id: None,
         id: exam_id.clone(),
         title: req.title.clone(),
         description: req.description.unwrap_or_else(|| "Äá» thi Ä‘Æ°á»£c táº¡o tá»« file Word".to_string()),
@@ -1662,6 +1663,7 @@ async fn admin_create_lecture(
     let lec_id = format!("bai-giang-{:02}-{}", order, &Uuid::new_v4().to_string()[..4]);
 
     let new_lec = crate::models::LectureDoc {
+        batch_id: None,
         id: lec_id.clone(),
         order,
         title: req.title.trim().to_string(),
