@@ -1810,7 +1810,7 @@ async fn admin_delete_submission(
     if let Some(db) = &state.mongo_db {
         let _ = db
             .collection::<mongodb::bson::Document>("submissions")
-            .delete_one(mongodb::bson::doc! { "id": &sub_id })
+            .delete_one(mongodb::bson::doc! { "id": &sub_id }, None)
             .await;
     }
     Ok(Json(json!({"message": "Đã xóa kết quả thi thành công!"})))
