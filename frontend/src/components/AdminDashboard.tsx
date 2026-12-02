@@ -27,6 +27,19 @@ export const AdminDashboard: React.FC = () => {
   const [submissions, setSubmissions] = useState<any[]>([]);
   const [batches, setBatches] = useState<any[]>([]);
   const [selectedBatchId, setSelectedBatchId] = useState<string>('');
+
+  const batchExams = useMemo(
+    () => examsList.filter((e: any) => !selectedBatchId || (e.batch_id || 'batch_1') === selectedBatchId),
+    [examsList, selectedBatchId]
+  );
+  const batchLectures = useMemo(
+    () => lectures.filter((l: any) => !selectedBatchId || (l.batch_id || 'batch_1') === selectedBatchId),
+    [lectures, selectedBatchId]
+  );
+  const batchSubmissions = useMemo(
+    () => submissions.filter((s: any) => !selectedBatchId || (s.batch_id || 'batch_1') === selectedBatchId),
+    [submissions, selectedBatchId]
+  );
   const { showAlert, showConfirm, showPrompt } = useDialogStore();
 
   // Users state
@@ -541,7 +554,7 @@ export const AdminDashboard: React.FC = () => {
             }`}
           >
             <Award className="w-4 h-4" />
-            <span>Bộ đề & Câu hỏi ({examsList.length})</span>
+            <span>Bộ đề & Câu hỏi ({batchExams.length})</span>
           </button>
 
           <button
@@ -565,7 +578,7 @@ export const AdminDashboard: React.FC = () => {
             }`}
           >
             <BookOpen className="w-4 h-4" />
-            <span>Bài giảng ({lectures.length})</span>
+            <span>Bài giảng ({batchLectures.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('results')}
@@ -576,7 +589,7 @@ export const AdminDashboard: React.FC = () => {
             }`}
           >
             <Award className="w-3.5 h-3.5" />
-            <span>Kết quả thi ({submissions.length})</span>
+            <span>Kết quả thi ({batchSubmissions.length})</span>
           </button>
         </div>
       </div>
