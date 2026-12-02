@@ -89,8 +89,14 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       .catch((err) => console.error(err));
   }, []);
 
-  const totalSeconds = getTotalWatchedSeconds();
-  const totalMinutes = getTotalWatchedMinutes();
+  const batchLectureIds = new Set(lectures.map((l) => l.id));
+  const batchCompletedCount = completedLectures.filter((id) => batchLectureIds.has(id)).length;
+  const batchTotalSeconds = Object.entries(watchedSeconds).reduce(
+    (sum, [lid, sec]) => (batchLectureIds.has(lid) ? sum + (sec || 0) : sum),
+    0
+  );
+  const totalSeconds = batchTotalSeconds;
+  const totalMinutes = Math.floor(batchTotalSeconds / 60);
   const hours = Math.floor(totalSeconds / 3600);
   const mins = Math.floor((totalSeconds % 3600) / 60);
   const secs = totalSeconds % 60;
@@ -165,7 +171,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 <span>Bài học hoàn thành</span>
               </div>
               <div className="text-xl sm:text-2xl font-black text-white">
-                {completedLectures.length} / {lectures.length} <span className="text-sm font-semibold">bài</span>
+                {batchCompletedCount} / {lectures.length} <span className="text-sm font-semibold">bài</span>
               </div>
               <div className="text-[11px] text-red-100">
                 {examStats.total > 0 ? (
