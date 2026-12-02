@@ -35,7 +35,7 @@ async fn extract_user(headers: &HeaderMap, state: &AppState) -> Result<Claims, (
     if !auth.starts_with("Bearer ") {
         return Err((
             StatusCode::UNAUTHORIZED,
-            Json(json!({"detail": "YĂªu cáº§u Ä‘Äƒng nháº­p Ä‘á»ƒ truy cáº­p tĂ i nguyĂªn nĂ y."})),
+            Json(json!({"detail": "YĂªu cầu đăng nhập để truy cập tĂ i nguyĂªn nĂ y."})),
         ));
     }
     let token = &auth[7..];
@@ -46,14 +46,14 @@ async fn extract_user(headers: &HeaderMap, state: &AppState) -> Result<Claims, (
         )
     })?;
 
-    // CHá»NG ÄÄ‚NG NHáº¬P NHIá»€U THIáº¾T Bá» CĂ™NG LĂC (Single Active Session)
+    // CHá»NG ÄÄ‚NG NHẬP NHIỀU THIẾT Bá» CĂ™NG LĂC (Single Active Session)
     let store = state.store.read().await;
     if let Some(u) = store.users.iter().find(|u| u.id == claims.sub) {
         if u.active_session_id.as_deref() != Some(&claims.session_id) {
             return Err((
                 StatusCode::UNAUTHORIZED,
                 Json(json!({
-                    "detail": "TĂ i khoáº£n Ä‘ang Ä‘Æ°á»£c Ä‘Äƒng nháº­p trĂªn thiáº¿t bá»‹ khĂ¡c! PhiĂªn nĂ y Ä‘Ă£ bá»‹ Ä‘Äƒng xuáº¥t tá»± Ä‘á»™ng Ä‘á»ƒ chá»‘ng gian láº­n."
+                    "detail": "TĂ i khoản đang được đăng nhập trĂªn thiết bị khĂ¡c! PhiĂªn nĂ y Ä‘Ă£ bị đăng xuất tự động để chống gian lận."
                 })),
             ));
         }
@@ -170,7 +170,7 @@ async fn register(
         if store.users.iter().any(|u| u.phone == clean_phone) {
             return Err((
                 StatusCode::BAD_REQUEST,
-                Json(json!({"detail": "Sá»‘ Ä‘iá»‡n thoáº¡i nĂ y Ä‘Ă£ Ä‘Æ°á»£c Ä‘Äƒng kĂ½ trĂªn há»‡ thá»‘ng."})),
+                Json(json!({"detail": "Số điện thoại nĂ y Ä‘Ă£ được đăng kĂ½ trĂªn hệ thống."})),
             ));
         }
     }
@@ -204,7 +204,7 @@ async fn register(
         let mut store = state.store.write().await;
         store.users.push(new_user.clone());
 
-        // LÆ°u vÄ©nh viá»…n xuá»‘ng MongoDB Atlas náº¿u Ä‘Ă£ káº¿t ná»‘i
+        // Lưu vĩnh viễn xuống MongoDB Atlas nếu Ä‘Ă£ kết nối
         if let Some(ref db) = state.mongo_db {
             let db_clone = db.clone();
             tokio::spawn(async move {
@@ -287,19 +287,19 @@ async fn login(
         None => {
             return Err((
                 StatusCode::NOT_FOUND,
-                Json(json!({"detail": "Sá»‘ Ä‘iá»‡n thoáº¡i chÆ°a Ä‘Äƒng kĂ½ tĂ i khoáº£n."})),
+                Json(json!({"detail": "Số điện thoại chưa đăng kĂ½ tĂ i khoản."})),
             ));
         }
     };
 
-    // Kiá»ƒm tra khĂ³a tĂ i khoáº£n táº¡m thá»i (Brute-force protection)
+    // Kiểm tra khĂ³a tĂ i khoản tạm thá»i (Brute-force protection)
     if let Some(locked_until) = store.users[idx].locked_until {
         if locked_until > now {
             let mins = (locked_until - now).num_minutes() + 1;
             return Err((
                 StatusCode::LOCKED,
                 Json(json!({
-                    "detail": format!("TĂ i khoáº£n Ä‘Ă£ bá»‹ táº¡m khĂ³a do nháº­p sai máº­t kháº©u quĂ¡ 5 láº§n. Vui lĂ²ng thá»­ láº¡i sau {} phĂºt!", mins)
+                    "detail": format!("TĂ i khoản Ä‘Ă£ bị tạm khĂ³a do nhập sai mật khẩu quĂ¡ 5 lần. Vui lĂ²ng thử lại sau {} phĂºt!", mins)
                 })),
             ));
         }
@@ -313,19 +313,19 @@ async fn login(
             return Err((
                 StatusCode::LOCKED,
                 Json(json!({
-                    "detail": "TĂ i khoáº£n Ä‘Ă£ bá»‹ táº¡m khĂ³a 15 phĂºt do nháº­p sai máº­t kháº©u 5 láº§n liĂªn tiáº¿p."
+                    "detail": "TĂ i khoản Ä‘Ă£ bị tạm khĂ³a 15 phĂºt do nhập sai mật khẩu 5 lần liĂªn tiếp."
                 })),
             ));
         }
         return Err((
             StatusCode::UNAUTHORIZED,
             Json(json!({
-                "detail": format!("Máº­t kháº©u khĂ´ng chĂ­nh xĂ¡c. Äá»“ng chĂ­ cĂ²n {} láº§n thá»­!", 5 - count)
+                "detail": format!("Mật khẩu khĂ´ng chĂ­nh xĂ¡c. Äá»“ng chĂ­ cĂ²n {} lần thử!", 5 - count)
             })),
         ));
     }
 
-    // ÄÄƒng nháº­p thĂ nh cĂ´ng: táº¡o session_id má»›i (vĂ´ hiá»‡u hĂ³a cĂ¡c thiáº¿t bá»‹ cÅ©)
+    // ÄÄƒng nhập thĂ nh cĂ´ng: tạo session_id mới (vĂ´ hiệu hĂ³a cĂ¡c thiết bị cũ)
     let session_id = Uuid::new_v4().to_string();
     store.users[idx].failed_login_count = 0;
     store.users[idx].locked_until = None;
@@ -380,7 +380,7 @@ async fn login(
     .unwrap();
 
     Ok(Json(json!({
-        "message": "ÄÄƒng nháº­p thĂ nh cĂ´ng!",
+        "message": "ÄÄƒng nhập thĂ nh cĂ´ng!",
         "access_token": access_token,
         "token_type": "bearer",
         "user": {
@@ -397,12 +397,12 @@ async fn login(
 async fn refresh_token() -> (StatusCode, Json<serde_json::Value>) {
     (
         StatusCode::UNAUTHORIZED,
-        Json(json!({"detail": "Vui lĂ²ng Ä‘Äƒng nháº­p láº¡i Ä‘á»ƒ lĂ m má»›i phiĂªn."})),
+        Json(json!({"detail": "Vui lĂ²ng đăng nhập lại để lĂ m mới phiĂªn."})),
     )
 }
 
 async fn logout() -> Json<serde_json::Value> {
-    Json(json!({"message": "ÄĂ£ Ä‘Äƒng xuáº¥t an toĂ n khá»i há»‡ thá»‘ng."}))
+    Json(json!({"message": "ÄĂ£ đăng xuất an toĂ n khá»i hệ thống."}))
 }
 
 async fn get_me(
@@ -439,7 +439,7 @@ async fn update_my_profile(
     if req.full_name.trim().is_empty() {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(json!({"detail": "Há» vĂ  tĂªn khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng."})),
+            Json(json!({"detail": "Há» vĂ  tĂªn khĂ´ng được để trống."})),
         ));
     }
 
@@ -468,7 +468,7 @@ async fn update_my_profile(
         }
 
         return Ok(Json(json!({
-            "message": "ÄĂ£ cáº­p nháº­t há»“ sÆ¡ cĂ¡ nhĂ¢n thĂ nh cĂ´ng!",
+            "message": "ÄĂ£ cập nhật hồ sơ cĂ¡ nhĂ¢n thĂ nh cĂ´ng!",
             "user": {
                 "id": u.id,
                 "phone": u.phone,
@@ -483,7 +483,7 @@ async fn update_my_profile(
 
     Err((
         StatusCode::NOT_FOUND,
-        Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y tĂ i khoáº£n."})),
+        Json(json!({"detail": "KhĂ´ng tĂ¬m thấy tĂ i khoản."})),
     ))
 }
 
@@ -733,11 +733,11 @@ async fn get_active_exam(
     let exam = exam.ok_or_else(|| {
         (
             StatusCode::NOT_FOUND,
-            Json(json!({"detail": "ChuyĂªn Ä‘á» nĂ y hiá»‡n chÆ°a cĂ³ bĂ i kiá»ƒm tra nĂ o Ä‘ang má»Ÿ."})),
+            Json(json!({"detail": "ChuyĂªn Ä‘á» nĂ y hiện chưa cĂ³ bĂ i kiểm tra nĂ o đang mở."})),
         )
     })?;
 
-    // TUYá»†T Äá»I KHĂ”NG tráº£ vá» correct_answer xuá»‘ng Client
+    // TUYỆT Äá»I KHĂ”NG trả vá» correct_answer xuống Client
     let client_questions: Vec<QuestionClient> = exam
         .questions
         .iter()
@@ -775,7 +775,7 @@ async fn start_exam(
     {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(json!({"detail": "Äáº£ng viĂªn Ä‘Ă£ hoĂ n thĂ nh vĂ  ná»™p bĂ i thi nĂ y trÆ°á»›c Ä‘Ă³!"})),
+            Json(json!({"detail": "Äáº£ng viĂªn Ä‘Ă£ hoĂ n thĂ nh vĂ  nộp bĂ i thi nĂ y trước Ä‘Ă³!"})),
         ));
     }
 
@@ -784,19 +784,19 @@ async fn start_exam(
         .iter()
         .find(|e| e.id == exam_id)
         .cloned()
-        .ok_or_else(|| (StatusCode::NOT_FOUND, Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y bĂ i thi."}))))?;
+        .ok_or_else(|| (StatusCode::NOT_FOUND, Json(json!({"detail": "KhĂ´ng tĂ¬m thấy bĂ i thi."}))))?;
 
     if !exam.is_active {
         return Err((
             StatusCode::FORBIDDEN,
-            Json(json!({"detail": "Bá»™ Ä‘á» thi nĂ y Ä‘Ă£ bá»‹ Quáº£n trá»‹ viĂªn vĂ´ hiá»‡u hĂ³a trong lĂºc lĂ m bĂ i! Káº¿t quáº£ khĂ´ng Ä‘Æ°á»£c ghi nháº­n."})),
+            Json(json!({"detail": "Bộ Ä‘á» thi nĂ y Ä‘Ă£ bị Quản trị viĂªn vĂ´ hiệu hĂ³a trong lĂºc lĂ m bĂ i! Kết quả khĂ´ng được ghi nhận."})),
         ));
     }
 
     if !exam.is_active {
         return Err((
             StatusCode::FORBIDDEN,
-            Json(json!({"detail": "Bá»™ Ä‘á» thi nĂ y Ä‘Ă£ bá»‹ Quáº£n trá»‹ viĂªn vĂ´ hiá»‡u hĂ³a hoáº·c Ä‘ang Ä‘Æ°á»£c chá»‰nh sá»­a!"})),
+            Json(json!({"detail": "Bộ Ä‘á» thi nĂ y Ä‘Ă£ bị Quản trị viĂªn vĂ´ hiệu hĂ³a hoặc đang được chỉnh sửa!"})),
         ));
     }
 
@@ -858,19 +858,19 @@ async fn submit_exam(
         if entry.len() >= 5 {
             return Err((
                 StatusCode::TOO_MANY_REQUESTS,
-                Json(json!({"detail": "QuĂ¡ nhiá»u lÆ°á»£t ná»™p bĂ i! Tá»‘i Ä‘a 5 lÆ°á»£t / phĂºt."})),
+                Json(json!({"detail": "QuĂ¡ nhiá»u lượt nộp bĂ i! Tối đa 5 lượt / phĂºt."})),
             ));
         }
         entry.push(now);
     }
 
-    // 2. Kiá»ƒm tra chá»¯ kĂ½ toĂ n váº¹n HMAC-SHA256
+    // 2. Kiểm tra chữ kĂ½ toĂ n vẹn HMAC-SHA256
     let sig = headers.get("x-signature").and_then(|v| v.to_str().ok()).unwrap_or("");
     let ts = headers.get("x-timestamp").and_then(|v| v.to_str().ok()).unwrap_or("");
     if !verify_hmac_integrity(&state.config.client_shared_secret, &body, sig, ts) {
         return Err((
             StatusCode::FORBIDDEN,
-            Json(json!({"detail": "Chá»¯ kĂ½ toĂ n váº¹n (HMAC-SHA256) khĂ´ng há»£p lá»‡ hoáº·c dá»¯ liá»‡u bá»‹ can thiá»‡p!"})),
+            Json(json!({"detail": "Chữ kĂ½ toĂ n vẹn (HMAC-SHA256) khĂ´ng hợp lệ hoặc dữ liệu bị can thiệp!"})),
         ));
     }
 
@@ -881,7 +881,7 @@ async fn submit_exam(
     let parsed: SubmitBody = serde_json::from_slice(&body).map_err(|_| {
         (
             StatusCode::BAD_REQUEST,
-            Json(json!({"detail": "Dá»¯ liá»‡u ná»™p bĂ i khĂ´ng Ä‘Ăºng Ä‘á»‹nh dáº¡ng JSON."})),
+            Json(json!({"detail": "Dữ liệu nộp bĂ i khĂ´ng Ä‘Ăºng định dạng JSON."})),
         )
     })?;
 
@@ -895,7 +895,7 @@ async fn submit_exam(
     {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(json!({"detail": "Äáº£ng viĂªn Ä‘Ă£ hoĂ n thĂ nh vĂ  ná»™p bĂ i thi nĂ y trÆ°á»›c Ä‘Ă³!"})),
+            Json(json!({"detail": "Äáº£ng viĂªn Ä‘Ă£ hoĂ n thĂ nh vĂ  nộp bĂ i thi nĂ y trước Ä‘Ă³!"})),
         ));
     }
 
@@ -904,19 +904,19 @@ async fn submit_exam(
         .iter()
         .find(|e| e.id == exam_id)
         .cloned()
-        .ok_or_else(|| (StatusCode::NOT_FOUND, Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y bĂ i thi."}))))?;
+        .ok_or_else(|| (StatusCode::NOT_FOUND, Json(json!({"detail": "KhĂ´ng tĂ¬m thấy bĂ i thi."}))))?;
 
     if !exam.is_active {
         return Err((
             StatusCode::FORBIDDEN,
-            Json(json!({"detail": "Bá»™ Ä‘á» thi nĂ y Ä‘Ă£ bá»‹ Quáº£n trá»‹ viĂªn vĂ´ hiá»‡u hĂ³a trong lĂºc lĂ m bĂ i! Káº¿t quáº£ khĂ´ng Ä‘Æ°á»£c ghi nháº­n."})),
+            Json(json!({"detail": "Bộ Ä‘á» thi nĂ y Ä‘Ă£ bị Quản trị viĂªn vĂ´ hiệu hĂ³a trong lĂºc lĂ m bĂ i! Kết quả khĂ´ng được ghi nhận."})),
         ));
     }
 
     if !exam.is_active {
         return Err((
             StatusCode::FORBIDDEN,
-            Json(json!({"detail": "Bá»™ Ä‘á» thi nĂ y Ä‘Ă£ bá»‹ Quáº£n trá»‹ viĂªn vĂ´ hiá»‡u hĂ³a hoáº·c Ä‘ang Ä‘Æ°á»£c chá»‰nh sá»­a!"})),
+            Json(json!({"detail": "Bộ Ä‘á» thi nĂ y Ä‘Ă£ bị Quản trị viĂªn vĂ´ hiệu hĂ³a hoặc đang được chỉnh sửa!"})),
         ));
     }
 
@@ -1052,20 +1052,20 @@ async fn verify_certificate(
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
-                Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y Giáº¥y chá»©ng nháº­n trĂªn há»‡ thá»‘ng."})),
+                Json(json!({"detail": "KhĂ´ng tĂ¬m thấy Giấy chứng nhận trĂªn hệ thống."})),
             )
         })?;
 
     if sub.certificate_hash.as_deref() != Some(&q.sig) {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(json!({"detail": "Chá»¯ kĂ½ máº­t mĂ£ khĂ´ng há»£p lá»‡!"})),
+            Json(json!({"detail": "Chữ kĂ½ mật mĂ£ khĂ´ng hợp lệ!"})),
         ));
     }
 
     Ok(Json(json!({
         "status": "VALID",
-        "verification_result": "Há»¢P Lá»† VĂ€ ÄĂƒ ÄÆ¯á»¢C XĂC THá»°C Bá»I Há»˜I Äá»’NG KIá»‚M TRA",
+        "verification_result": "HỢP LỆ VĂ€ ÄĂƒ ÄÆ¯á»¢C XĂC THỰC Bá»I HỘI Äá»’NG KIỂM TRA",
         "certificate_code": cert_code,
         "recipient_name": sub.full_name,
         "branch_name": sub.branch_name,
@@ -1112,7 +1112,7 @@ async fn extract_admin(
     if claims.role != "ADMIN" {
         return Err((
             StatusCode::FORBIDDEN,
-            Json(json!({"detail": "KhĂ´ng cĂ³ quyá»n truy cáº­p chá»©c nÄƒng Quáº£n trá»‹ viĂªn."})),
+            Json(json!({"detail": "KhĂ´ng cĂ³ quyá»n truy cập chức năng Quản trị viĂªn."})),
         ));
     }
     Ok(claims)
@@ -1218,7 +1218,7 @@ async fn admin_create_user(
     if clean_phone.is_empty() || req.full_name.trim().is_empty() || req.password.len() < 4 {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(json!({"detail": "Vui lĂ²ng nháº­p Ä‘áº§y Ä‘á»§ SÄT, Há» tĂªn vĂ  Máº­t kháº©u (tá»‘i thiá»ƒu 4 kĂ½ tá»±)."})),
+            Json(json!({"detail": "Vui lĂ²ng nhập đầy đủ SÄT, Há» tĂªn vĂ  Mật khẩu (tối thiểu 4 kĂ½ tự)."})),
         ));
     }
 
@@ -1227,7 +1227,7 @@ async fn admin_create_user(
         if store.users.iter().any(|u| u.phone == clean_phone) {
             return Err((
                 StatusCode::BAD_REQUEST,
-                Json(json!({"detail": "Sá»‘ Ä‘iá»‡n thoáº¡i nĂ y Ä‘Ă£ tá»“n táº¡i trĂªn há»‡ thá»‘ng."})),
+                Json(json!({"detail": "Số điện thoại nĂ y Ä‘Ă£ tồn tại trĂªn hệ thống."})),
             ));
         }
     }
@@ -1264,7 +1264,7 @@ async fn admin_create_user(
         });
     }
 
-    Ok(Json(json!({"message": "ÄĂ£ táº¡o tĂ i khoáº£n Äáº£ng viĂªn má»›i thĂ nh cĂ´ng!"})))
+    Ok(Json(json!({"message": "ÄĂ£ tạo tĂ i khoản Äáº£ng viĂªn mới thĂ nh cĂ´ng!"})))
 }
 
 async fn unlock_user(
@@ -1277,11 +1277,11 @@ async fn unlock_user(
     if let Some(u) = store.users.iter_mut().find(|u| u.id == user_id) {
         u.failed_login_count = 0;
         u.locked_until = None;
-        return Ok(Json(json!({"message": "ÄĂ£ má»Ÿ khĂ³a tĂ i khoáº£n thĂ nh cĂ´ng!"})));
+        return Ok(Json(json!({"message": "ÄĂ£ mở khĂ³a tĂ i khoản thĂ nh cĂ´ng!"})));
     }
     Err((
         StatusCode::NOT_FOUND,
-        Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y tĂ i khoáº£n."})),
+        Json(json!({"detail": "KhĂ´ng tĂ¬m thấy tĂ i khoản."})),
     ))
 }
 
@@ -1300,7 +1300,7 @@ async fn admin_change_password(
     if req.new_password.trim().len() < 4 {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(json!({"detail": "Máº­t kháº©u má»›i pháº£i cĂ³ Ă­t nháº¥t 4 kĂ½ tá»±."})),
+            Json(json!({"detail": "Mật khẩu mới phải cĂ³ Ă­t nhất 4 kĂ½ tự."})),
         ));
     }
 
@@ -1332,12 +1332,12 @@ async fn admin_change_password(
             });
         }
 
-        return Ok(Json(json!({"message": "ÄĂ£ Ä‘á»•i máº­t kháº©u thĂ nh cĂ´ng!"})));
+        return Ok(Json(json!({"message": "ÄĂ£ đổi mật khẩu thĂ nh cĂ´ng!"})));
     }
 
     Err((
         StatusCode::NOT_FOUND,
-        Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y tĂ i khoáº£n."})),
+        Json(json!({"detail": "KhĂ´ng tĂ¬m thấy tĂ i khoản."})),
     ))
 }
 
@@ -1357,7 +1357,7 @@ async fn admin_update_user(
     if req.full_name.trim().is_empty() {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(json!({"detail": "Há» vĂ  tĂªn khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng."})),
+            Json(json!({"detail": "Há» vĂ  tĂªn khĂ´ng được để trống."})),
         ));
     }
 
@@ -1382,12 +1382,12 @@ async fn admin_update_user(
                     .await;
             });
         }
-        return Ok(Json(json!({"message": "ÄĂ£ cáº­p nháº­t há»“ sÆ¡ thĂ nh cĂ´ng!"})));
+        return Ok(Json(json!({"message": "ÄĂ£ cập nhật hồ sơ thĂ nh cĂ´ng!"})));
     }
 
     Err((
         StatusCode::NOT_FOUND,
-        Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y tĂ i khoáº£n."})),
+        Json(json!({"detail": "KhĂ´ng tĂ¬m thấy tĂ i khoản."})),
     ))
 }
 
@@ -1411,11 +1411,11 @@ async fn admin_delete_user(
                     .await;
             });
         }
-        return Ok(Json(json!({"message": "ÄĂ£ xĂ³a tĂ i khoáº£n khá»i há»‡ thá»‘ng!"})));
+        return Ok(Json(json!({"message": "ÄĂ£ xĂ³a tĂ i khoản khá»i hệ thống!"})));
     }
     Err((
         StatusCode::NOT_FOUND,
-        Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y tĂ i khoáº£n."})),
+        Json(json!({"detail": "KhĂ´ng tĂ¬m thấy tĂ i khoản."})),
     ))
 }
 
@@ -1436,7 +1436,7 @@ async fn admin_activate_exam(
     let _claims = extract_admin(&headers, &state).await?;
     let mut store = state.store.write().await;
 
-    // TĂ¬m lecture_id cá»§a Ä‘á» cáº§n kĂ­ch hoáº¡t; chá»‰ táº¯t cĂ¡c Ä‘á» khĂ¡c CĂ™NG lecture_id
+    // TĂ¬m lecture_id của Ä‘á» cần kĂ­ch hoạt; chỉ tắt cĂ¡c Ä‘á» khĂ¡c CĂ™NG lecture_id
     let target_lecture_id = store
         .exams
         .iter()
@@ -1448,7 +1448,7 @@ async fn admin_activate_exam(
         None => {
             return Err((
                 StatusCode::NOT_FOUND,
-                Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y bá»™ Ä‘á» thi."})),
+                Json(json!({"detail": "KhĂ´ng tĂ¬m thấy bộ Ä‘á» thi."})),
             ));
         }
     };
@@ -1493,7 +1493,7 @@ async fn admin_activate_exam(
         });
     }
 
-    Ok(Json(json!({"message": "ÄĂ£ kĂ­ch hoáº¡t bá»™ Ä‘á» thi cho bĂ i giáº£ng nĂ y! CĂ¡c bĂ i giáº£ng khĂ¡c váº«n giá»¯ nguyĂªn Ä‘á» Ä‘ang má»Ÿ."})))
+    Ok(Json(json!({"message": "ÄĂ£ kĂ­ch hoạt bộ Ä‘á» thi cho bĂ i giảng nĂ y! CĂ¡c bĂ i giảng khĂ¡c vẫn giữ nguyĂªn Ä‘á» đang mở."})))
 }
 
 async fn admin_deactivate_exam(
@@ -1515,11 +1515,11 @@ async fn admin_deactivate_exam(
                     .await;
             });
         }
-        return Ok(Json(json!({"message": "ÄĂ£ vĂ´ hiá»‡u hĂ³a bá»™ Ä‘á» thi! NgÆ°á»i dĂ¹ng Ä‘ang lĂ m sáº½ nháº­n thĂ´ng bĂ¡o dá»«ng thi Ä‘á»ƒ Ä‘á»“ng chĂ­ chá»‰nh sá»­a."})));
+        return Ok(Json(json!({"message": "ÄĂ£ vĂ´ hiệu hĂ³a bộ Ä‘á» thi! NgÆ°á»i dĂ¹ng đang lĂ m sẽ nhận thĂ´ng bĂ¡o dừng thi để đồng chĂ­ chỉnh sửa."})));
     }
     Err((
         StatusCode::NOT_FOUND,
-        Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y bá»™ Ä‘á» thi."})),
+        Json(json!({"detail": "KhĂ´ng tĂ¬m thấy bộ Ä‘á» thi."})),
     ))
 }
 
@@ -1535,7 +1535,7 @@ async fn admin_update_exam(
         if ex.is_active {
             return Err((
                 StatusCode::BAD_REQUEST,
-                Json(json!({"detail": "Vui lĂ²ng VĂ´ hiá»‡u hĂ³a bá»™ Ä‘á» thi trÆ°á»›c khi chá»‰nh sá»­a cĂ¢u há»i!"})),
+                Json(json!({"detail": "Vui lĂ²ng VĂ´ hiệu hĂ³a bộ Ä‘á» thi trước khi chỉnh sửa cĂ¢u há»i!"})),
             ));
         }
         ex.title = req.title.clone();
@@ -1554,11 +1554,11 @@ async fn admin_update_exam(
                 let _ = col.insert_one(updated, None).await;
             });
         }
-        return Ok(Json(json!({"message": "ÄĂ£ cáº­p nháº­t bá»™ Ä‘á» thi thĂ nh cĂ´ng!"})));
+        return Ok(Json(json!({"message": "ÄĂ£ cập nhật bộ Ä‘á» thi thĂ nh cĂ´ng!"})));
     }
     Err((
         StatusCode::NOT_FOUND,
-        Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y bá»™ Ä‘á» thi."})),
+        Json(json!({"detail": "KhĂ´ng tĂ¬m thấy bộ Ä‘á» thi."})),
     ))
 }
 
@@ -1582,11 +1582,11 @@ async fn admin_delete_exam(
                     .await;
             });
         }
-        return Ok(Json(json!({"message": "ÄĂ£ xĂ³a bá»™ Ä‘á» thi thĂ nh cĂ´ng!"})));
+        return Ok(Json(json!({"message": "ÄĂ£ xĂ³a bộ Ä‘á» thi thĂ nh cĂ´ng!"})));
     }
     Err((
         StatusCode::NOT_FOUND,
-        Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y bá»™ Ä‘á» thi."})),
+        Json(json!({"detail": "KhĂ´ng tĂ¬m thấy bộ Ä‘á» thi."})),
     ))
 }
 
@@ -1609,12 +1609,12 @@ async fn create_exam(
     if req.questions.is_empty() {
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(json!({"detail": "Bá»™ Ä‘á» thi pháº£i cĂ³ Ă­t nháº¥t 1 cĂ¢u há»i."})),
+            Json(json!({"detail": "Bộ Ä‘á» thi phải cĂ³ Ă­t nhất 1 cĂ¢u há»i."})),
         ));
     }
 
     let mut store = state.store.write().await;
-    // Chá»‰ táº¯t active cá»§a cĂ¡c Ä‘á» CĂ™NG lecture_id
+    // Chỉ tắt active của cĂ¡c Ä‘á» CĂ™NG lecture_id
     for e in store.exams.iter_mut() {
         if e.lecture_id == req.lecture_id {
             e.is_active = false;
@@ -1627,7 +1627,7 @@ async fn create_exam(
         batch_id: None,
         id: exam_id.clone(),
         title: req.title.clone(),
-        description: req.description.unwrap_or_else(|| "Äá» thi Ä‘Æ°á»£c táº¡o tá»« file Word".to_string()),
+        description: req.description.unwrap_or_else(|| "Äá» thi được tạo từ file Word".to_string()),
         lecture_id: req.lecture_id.clone(),
         duration_minutes: req.duration_minutes,
         passing_score: req.passing_score,
@@ -1651,7 +1651,7 @@ async fn create_exam(
     }
 
     Ok(Json(json!({
-        "message": "ÄĂ£ táº¡o vĂ  kĂ­ch hoáº¡t bá»™ Ä‘á» thi má»›i thĂ nh cĂ´ng!",
+        "message": "ÄĂ£ tạo vĂ  kĂ­ch hoạt bộ Ä‘á» thi mới thĂ nh cĂ´ng!",
         "exam_id": exam_id,
         "title": req.title,
         "total_questions": total
@@ -1687,12 +1687,12 @@ async fn admin_create_lecture(
         order,
         title: req.title.trim().to_string(),
         code: req.code.trim().to_string(),
-        resolution_number: req.resolution_number.unwrap_or_else(|| "ChuyĂªn Ä‘á» má»›i".to_string()),
-        lecturer: req.lecturer.unwrap_or_else(|| "BĂ¡o cĂ¡o viĂªn Äáº£ng á»§y XĂ£ Thuáº­n Háº¡nh".to_string()),
+        resolution_number: req.resolution_number.unwrap_or_else(|| "ChuyĂªn Ä‘á» mới".to_string()),
+        lecturer: req.lecturer.unwrap_or_else(|| "BĂ¡o cĂ¡o viĂªn Äáº£ng ủy XĂ£ Thuận Hạnh".to_string()),
         duration_minutes: req.duration_minutes,
-        description: req.description.unwrap_or_else(|| "ChuyĂªn Ä‘á» há»c táº­p Nghá»‹ quyáº¿t.".to_string()),
+        description: req.description.unwrap_or_else(|| "ChuyĂªn Ä‘á» há»c tập Nghị quyết.".to_string()),
         video_url: req.video_url.trim().to_string(),
-        key_points: req.key_points.unwrap_or_else(|| vec!["Ná»™i dung trá»ng tĂ¢m chuyĂªn Ä‘á».".to_string()]),
+        key_points: req.key_points.unwrap_or_else(|| vec!["Nội dung trá»ng tĂ¢m chuyĂªn Ä‘á».".to_string()]),
     };
 
     store.lectures.push(new_lec.clone());
@@ -1706,7 +1706,7 @@ async fn admin_create_lecture(
     }
 
     Ok(Json(json!({
-        "message": "ÄĂ£ thĂªm bĂ i giáº£ng má»›i thĂ nh cĂ´ng!",
+        "message": "ÄĂ£ thĂªm bĂ i giảng mới thĂ nh cĂ´ng!",
         "lecture": new_lec
     })))
 }
@@ -1750,14 +1750,14 @@ async fn admin_update_lecture(
         }
 
         return Ok(Json(json!({
-            "message": "ÄĂ£ cáº­p nháº­t bĂ i giáº£ng thĂ nh cĂ´ng!",
+            "message": "ÄĂ£ cập nhật bĂ i giảng thĂ nh cĂ´ng!",
             "lecture": updated
         })));
     }
 
     Err((
         StatusCode::NOT_FOUND,
-        Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y bĂ i giáº£ng."})),
+        Json(json!({"detail": "KhĂ´ng tĂ¬m thấy bĂ i giảng."})),
     ))
 }
 
@@ -1785,7 +1785,7 @@ async fn admin_upload_video(
     })?;
 
     Ok(Json(json!({
-        "message": "ÄĂ£ táº£i video lĂªn mĂ¡y chá»§ thĂ nh cĂ´ng!",
+        "message": "ÄĂ£ tải video lĂªn mĂ¡y chủ thĂ nh cĂ´ng!",
         "video_url": format!("http://localhost:8000/uploads/{}", filename)
     })))
 }
@@ -1810,11 +1810,11 @@ async fn admin_delete_lecture(
                     .await;
             });
         }
-        return Ok(Json(json!({"message": "ÄĂ£ xĂ³a bĂ i giáº£ng thĂ nh cĂ´ng!"})));
+        return Ok(Json(json!({"message": "ÄĂ£ xĂ³a bĂ i giảng thĂ nh cĂ´ng!"})));
     }
     Err((
         StatusCode::NOT_FOUND,
-        Json(json!({"detail": "KhĂ´ng tĂ¬m tháº¥y bĂ i giáº£ng."})),
+        Json(json!({"detail": "KhĂ´ng tĂ¬m thấy bĂ i giảng."})),
     ))
 }
 
