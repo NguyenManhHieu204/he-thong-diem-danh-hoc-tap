@@ -120,6 +120,9 @@ export const App: React.FC = () => {
       setCurrentTab('exams');
       return;
     }
+    if (selectedExam) {
+      setExam(selectedExam);
+    }
     setActiveExamLectureId(lectureId || null);
     setCurrentTab('exam_taking');
     window.scrollTo({ top: 0, behavior: 'smooth' });
