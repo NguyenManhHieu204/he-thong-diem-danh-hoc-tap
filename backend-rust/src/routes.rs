@@ -46,7 +46,7 @@ async fn extract_user(headers: &HeaderMap, state: &AppState) -> Result<Claims, (
         )
     })?;
 
-    // CHỐNG ÄÄ‚NG NHẬP NHIỀU THIẾT BỊ CÙNG LĂC (Single Active Session)
+    // CHỐNG ĐÄ‚NG NHẬP NHIỀU THIẾT BỊ CÙNG LĂC (Single Active Session)
     let store = state.store.read().await;
     if let Some(u) = store.users.iter().find(|u| u.id == claims.sub) {
         if u.active_session_id.as_deref() != Some(&claims.session_id) {
@@ -251,7 +251,7 @@ async fn register(
     .unwrap();
 
     Ok(Json(json!({
-        "message": "ÄÄƒng ký thành công!",
+        "message": "ĐÄƒng ký thành công!",
         "access_token": access_token,
         "token_type": "bearer",
         "user": {
@@ -320,12 +320,12 @@ async fn login(
         return Err((
             StatusCode::UNAUTHORIZED,
             Json(json!({
-                "detail": format!("Mật khẩu không chính xác. Äá»“ng chí còn {} lần thử!", 5 - count)
+                "detail": format!("Mật khẩu không chính xác. Đá»“ng chí còn {} lần thử!", 5 - count)
             })),
         ));
     }
 
-    // ÄÄƒng nhập thành công: tạo session_id mới (vô hiệu hóa các thiết bị cũ)
+    // ĐÄƒng nhập thành công: tạo session_id mới (vô hiệu hóa các thiết bị cũ)
     let session_id = Uuid::new_v4().to_string();
     store.users[idx].failed_login_count = 0;
     store.users[idx].locked_until = None;
@@ -380,7 +380,7 @@ async fn login(
     .unwrap();
 
     Ok(Json(json!({
-        "message": "ÄÄƒng nhập thành công!",
+        "message": "ĐÄƒng nhập thành công!",
         "access_token": access_token,
         "token_type": "bearer",
         "user": {
@@ -402,7 +402,7 @@ async fn refresh_token() -> (StatusCode, Json<serde_json::Value>) {
 }
 
 async fn logout() -> Json<serde_json::Value> {
-    Json(json!({"message": "ÄĂ£ đăng xuất an toàn khỏi hệ thống."}))
+    Json(json!({"message": "ĐĂ£ đăng xuất an toàn khỏi hệ thống."}))
 }
 
 async fn get_me(
@@ -468,7 +468,7 @@ async fn update_my_profile(
         }
 
         return Ok(Json(json!({
-            "message": "ÄĂ£ cập nhật hồ sơ cá nhân thành công!",
+            "message": "ĐĂ£ cập nhật hồ sơ cá nhân thành công!",
             "user": {
                 "id": u.id,
                 "phone": u.phone,
@@ -1065,7 +1065,7 @@ async fn verify_certificate(
 
     Ok(Json(json!({
         "status": "VALID",
-        "verification_result": "HỢP LỆ VÀ ÄĂƒ ĐƯỢC XĂC THỰC BỞI HỘI Äá»’NG KIỂM TRA",
+        "verification_result": "HỢP LỆ VÀ ĐĂƒ ĐƯỢC XĂC THỰC BỞI HỘI Đá»’NG KIỂM TRA",
         "certificate_code": cert_code,
         "recipient_name": sub.full_name,
         "branch_name": sub.branch_name,
@@ -1264,7 +1264,7 @@ async fn admin_create_user(
         });
     }
 
-    Ok(Json(json!({"message": "ÄĂ£ tạo tài khoản Đảng viên mới thành công!"})))
+    Ok(Json(json!({"message": "ĐĂ£ tạo tài khoản Đảng viên mới thành công!"})))
 }
 
 async fn unlock_user(
@@ -1277,7 +1277,7 @@ async fn unlock_user(
     if let Some(u) = store.users.iter_mut().find(|u| u.id == user_id) {
         u.failed_login_count = 0;
         u.locked_until = None;
-        return Ok(Json(json!({"message": "ÄĂ£ mở khóa tài khoản thành công!"})));
+        return Ok(Json(json!({"message": "ĐĂ£ mở khóa tài khoản thành công!"})));
     }
     Err((
         StatusCode::NOT_FOUND,
@@ -1332,7 +1332,7 @@ async fn admin_change_password(
             });
         }
 
-        return Ok(Json(json!({"message": "ÄĂ£ đổi mật khẩu thành công!"})));
+        return Ok(Json(json!({"message": "ĐĂ£ đổi mật khẩu thành công!"})));
     }
 
     Err((
@@ -1382,7 +1382,7 @@ async fn admin_update_user(
                     .await;
             });
         }
-        return Ok(Json(json!({"message": "ÄĂ£ cập nhật hồ sơ thành công!"})));
+        return Ok(Json(json!({"message": "ĐĂ£ cập nhật hồ sơ thành công!"})));
     }
 
     Err((
@@ -1411,7 +1411,7 @@ async fn admin_delete_user(
                     .await;
             });
         }
-        return Ok(Json(json!({"message": "ÄĂ£ xóa tài khoản khỏi hệ thống!"})));
+        return Ok(Json(json!({"message": "ĐĂ£ xóa tài khoản khỏi hệ thống!"})));
     }
     Err((
         StatusCode::NOT_FOUND,
@@ -1493,7 +1493,7 @@ async fn admin_activate_exam(
         });
     }
 
-    Ok(Json(json!({"message": "ÄĂ£ kích hoạt bộ Ä‘á» thi cho bài giảng này! Các bài giảng khác vẫn giữ nguyên Ä‘á» đang mở."})))
+    Ok(Json(json!({"message": "ĐĂ£ kích hoạt bộ Ä‘á» thi cho bài giảng này! Các bài giảng khác vẫn giữ nguyên Ä‘á» đang mở."})))
 }
 
 async fn admin_deactivate_exam(
@@ -1515,7 +1515,7 @@ async fn admin_deactivate_exam(
                     .await;
             });
         }
-        return Ok(Json(json!({"message": "ÄĂ£ vô hiệu hóa bộ Ä‘á» thi! Người dùng đang làm sẽ nhận thông báo dừng thi để đồng chí chỉnh sửa."})));
+        return Ok(Json(json!({"message": "ĐĂ£ vô hiệu hóa bộ Ä‘á» thi! Người dùng đang làm sẽ nhận thông báo dừng thi để đồng chí chỉnh sửa."})));
     }
     Err((
         StatusCode::NOT_FOUND,
@@ -1554,7 +1554,7 @@ async fn admin_update_exam(
                 let _ = col.insert_one(updated, None).await;
             });
         }
-        return Ok(Json(json!({"message": "ÄĂ£ cập nhật bộ Ä‘á» thi thành công!"})));
+        return Ok(Json(json!({"message": "ĐĂ£ cập nhật bộ Ä‘á» thi thành công!"})));
     }
     Err((
         StatusCode::NOT_FOUND,
@@ -1582,7 +1582,7 @@ async fn admin_delete_exam(
                     .await;
             });
         }
-        return Ok(Json(json!({"message": "ÄĂ£ xóa bộ Ä‘á» thi thành công!"})));
+        return Ok(Json(json!({"message": "ĐĂ£ xóa bộ Ä‘á» thi thành công!"})));
     }
     Err((
         StatusCode::NOT_FOUND,
@@ -1651,7 +1651,7 @@ async fn create_exam(
     }
 
     Ok(Json(json!({
-        "message": "ÄĂ£ tạo và kích hoạt bộ Ä‘á» thi mới thành công!",
+        "message": "ĐĂ£ tạo và kích hoạt bộ Ä‘á» thi mới thành công!",
         "exam_id": exam_id,
         "title": req.title,
         "total_questions": total
@@ -1706,7 +1706,7 @@ async fn admin_create_lecture(
     }
 
     Ok(Json(json!({
-        "message": "ÄĂ£ thêm bài giảng mới thành công!",
+        "message": "ĐĂ£ thêm bài giảng mới thành công!",
         "lecture": new_lec
     })))
 }
@@ -1769,7 +1769,7 @@ async fn admin_update_lecture(
         }
 
         return Ok(Json(json!({
-            "message": "ÄĂ£ cập nhật bài giảng thành công!",
+            "message": "ĐĂ£ cập nhật bài giảng thành công!",
             "lecture": updated
         })));
     }
@@ -1804,7 +1804,7 @@ async fn admin_upload_video(
     })?;
 
     Ok(Json(json!({
-        "message": "ÄĂ£ tải video lên máy chủ thành công!",
+        "message": "ĐĂ£ tải video lên máy chủ thành công!",
         "video_url": format!("http://localhost:8000/uploads/{}", filename)
     })))
 }
@@ -1829,7 +1829,7 @@ async fn admin_delete_lecture(
                     .await;
             });
         }
-        return Ok(Json(json!({"message": "ÄĂ£ xóa bài giảng thành công!"})));
+        return Ok(Json(json!({"message": "ĐĂ£ xóa bài giảng thành công!"})));
     }
     Err((
         StatusCode::NOT_FOUND,
