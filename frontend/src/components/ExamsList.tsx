@@ -206,7 +206,7 @@ export const ExamsList: React.FC<ExamsListProps> = ({
               <div className="space-y-1">
                 <div className="inline-flex items-center space-x-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200">
                   <FileCheck className="w-4 h-4 text-emerald-600" />
-                  <span>KẾT QUẢ ĐÃ NỘP: {lastSubmission.score}/100 ĐIỂM</span>
+                  <span>KẾT QUẢ ĐÃ NỘP: {lastSubmission?.score}/100 ĐIỂM</span>
                 </div>
                 <p className="text-[11px] text-slate-500">
                   Trạng thái: <strong className="text-emerald-700">{isPassed ? 'ĐẠT YÊU CẦU - XUẤT SẮC' : 'CHƯA ĐẠT'}</strong>
