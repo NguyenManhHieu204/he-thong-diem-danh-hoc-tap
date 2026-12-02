@@ -1086,13 +1086,15 @@ async fn list_users(
         progress_index.insert((p.user_id.as_str(), p.lecture_id.as_str()), p.watched_seconds);
     }
 
-    let mut attendance_index: HashMap<&str, chrono::DateTime<chrono::Utc>> =
-        HashMap::with_capacity(store.attendances.len());
+    let mut attendance_by_date_index: HashMap<&str, HashMap<&str, chrono::DateTime<chrono::Utc>>> =
+        HashMap::new();
     for a in &store.attendances {
-        attendance_index
+        attendance_by_date_index
             .entry(a.user_id.as_str())
+            .or_default()
+            .entry(a.date_str.as_str())
             .and_modify(|existing| {
-                if a.first_login_at > *existing {
+                if a.first_login_at < *existing {
                     *existing = a.first_login_at;
                 }
             })
@@ -1146,7 +1148,10 @@ async fn list_users(
                 "failed_login_count": u.failed_login_count,
                 "is_locked": u.locked_until.map(|t| t > Utc::now()).unwrap_or(false),
                 "created_at": u.created_at,
-                "last_attendance_at": attendance_index.get(u.id.as_str()).copied(),
+                "attendance_by_date": attendance_by_date_index.get(u.id.as_str()),
+                "last_attendance_at": attendance_by_date_index
+                    .get(u.id.as_str())
+                    .and_then(|m| m.values().max().copied()),
                 "total_lectures": total_lectures,
                 "completed_lectures_count": completed_lectures_count,
                 "completion_percent": completion_percent,

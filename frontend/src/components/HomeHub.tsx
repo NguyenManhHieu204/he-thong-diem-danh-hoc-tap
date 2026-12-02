@@ -39,6 +39,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   const [attendance, setAttendance] = useState<AttendanceStatus | null>(null);
   const [lectures, setLectures] = useState<Lecture[]>(LECTURES_DATA);
   const [activeExam, setActiveExam] = useState<any | null>(null);
+  const [examStats, setExamStats] = useState<{ total: number; passed: number }>({ total: 0, passed: 0 });
 
   const {
     completedLectures,
@@ -62,6 +63,23 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 
     api.getActiveExam()
       .then(setActiveExam)
+      .catch(() => {});
+
+    api.getExams()
+      .then(async (list) => {
+        if (!Array.isArray(list)) return;
+        const results = await Promise.all(
+          list.map(async (ex) => {
+            try {
+              const r = await api.getMyResult(ex.id);
+              return r.has_submitted && r.submission?.status === 'PASSED';
+            } catch {
+              return false;
+            }
+          })
+        );
+        setExamStats({ total: list.length, passed: results.filter(Boolean).length });
+      })
       .catch(() => {});
 
     api.getStudyProgress()
@@ -150,8 +168,10 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 {completedLectures.length} / {LECTURES_DATA.length} <span className="text-sm font-semibold">bài</span>
               </div>
               <div className="text-[11px] text-red-100">
-                {lastSubmission ? (
-                  <span className="text-emerald-300 font-bold">✓ Đã thi: {lastSubmission.score}/100đ</span>
+                {examStats.total > 0 ? (
+                  <span className="text-emerald-300 font-bold">
+                    ✓ Đã thi: {examStats.passed} / {examStats.total} bài
+                  </span>
                 ) : (
                   <span>Chưa làm bài kiểm tra</span>
                 )}

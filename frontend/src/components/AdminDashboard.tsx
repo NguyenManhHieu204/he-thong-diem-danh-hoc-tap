@@ -36,6 +36,7 @@ export const AdminDashboard: React.FC = () => {
   const [editingUser, setEditingUser] = useState<any | null>(null);
   const [progressUser, setProgressUser] = useState<any | null>(null);
   const [userPage, setUserPage] = useState(1);
+  const [attendanceDate, setAttendanceDate] = useState(() => new Date().toISOString().slice(0, 10));
   const USERS_PER_PAGE = 20;
 
   const filteredUsers = useMemo(() => {
@@ -70,10 +71,12 @@ export const AdminDashboard: React.FC = () => {
       'Tổng số bài',
       'Tiến độ (%)',
       'Thời gian học (phút)',
-      'Thời gian điểm danh',
+      `Điểm danh (${attendanceDate})`,
       'Trạng thái',
     ];
-    const rows = filteredUsers.map((u, idx) => [
+    const rows = filteredUsers.map((u, idx) => {
+      const att = u.attendance_by_date?.[attendanceDate];
+      return [
       idx + 1,
       u.full_name,
       u.phone,
@@ -83,18 +86,18 @@ export const AdminDashboard: React.FC = () => {
       u.total_lectures ?? 0,
       `${u.completion_percent ?? 0}%`,
       Math.floor((u.total_watched_seconds ?? 0) / 60),
-      u.last_attendance_at
-        ? new Date(u.last_attendance_at).toLocaleString('vi-VN')
+      att
+        ? new Date(att).toLocaleString('vi-VN')
         : 'Chưa điểm danh',
       u.is_locked ? 'Đang bị khóa' : 'Hoạt động',
-    ]);
+    ];
+    });
     const csv = '\uFEFF' + [headers, ...rows].map((r) => r.map(esc).join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const today = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `diem-danh-hoc-tap-${today}.csv`;
+    a.download = `diem-danh-hoc-tap-${attendanceDate}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -1104,6 +1107,13 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto">
+                <input
+                  type="date"
+                  value={attendanceDate}
+                  onChange={(e) => setAttendanceDate(e.target.value)}
+                  title="Chọn ngày xem điểm danh"
+                  className="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-party-red"
+                />
                 <button
                   type="button"
                   onClick={handleExportCsv}
@@ -1146,6 +1156,7 @@ export const AdminDashboard: React.FC = () => {
                       <th className="py-3 px-3">Tài khoản / SĐT</th>
                       <th className="py-3 px-3">Chi bộ</th>
                       <th className="py-3 px-3">Tiến độ học tập</th>
+                      <th className="py-3 px-3">Điểm danh ({attendanceDate.slice(5)})</th>
                       <th className="py-3 px-3">Trạng thái</th>
                       <th className="py-3 px-3 text-right">Thao tác</th>
                     </tr>
@@ -1201,6 +1212,19 @@ export const AdminDashboard: React.FC = () => {
                             Xem chi tiết bài học →
                           </button>
                         </div>
+                      </td>
+                      <td className="py-3.5 px-3 whitespace-nowrap text-xs">
+                        {u.attendance_by_date?.[attendanceDate] ? (
+                          <span className="text-emerald-700 font-semibold">
+                            {new Date(u.attendance_by_date[attendanceDate]).toLocaleTimeString('vi-VN', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              second: '2-digit',
+                            })}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400">Chưa điểm danh</span>
+                        )}
                       </td>
                       <td className="py-3.5 px-3 whitespace-nowrap">
                         {u.is_locked ? (
