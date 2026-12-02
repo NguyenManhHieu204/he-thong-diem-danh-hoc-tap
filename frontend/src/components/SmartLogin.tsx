@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
 import { useAuthStore } from '../store/useAuthStore';
 import type { Branch } from '../types';
-import { Phone, Lock, User as UserIcon, Building2, ArrowRight, ShieldAlert, CheckCircle2, Loader2, Eye, EyeOff } from 'lucide-react';
+import { Phone, Lock, User as UserIcon, Building2, ArrowRight, ShieldAlert, CheckCircle2, Loader2, Eye, EyeOff, QrCode, Copy, Download, X } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 
 const DEFAULT_BRANCHES: Branch[] = [
   { id: 'CB_TH_01', name: 'Chi bộ Cơ quan Đảng ủy - UBND xã Thuận Hạnh' },
@@ -18,6 +19,8 @@ const DEFAULT_BRANCHES: Branch[] = [
 export const SmartLogin: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showQrModal, setShowQrModal] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState(false);
 
   useEffect(() => {
     fetch('https://he-thong-diem-danh-backend.onrender.com/api/health').catch(() => {});
@@ -153,7 +156,17 @@ export const SmartLogin: React.FC = () => {
   };
 
   return (
-    <div className="w-full flex items-center justify-center px-0 sm:px-4 py-4 sm:py-10">
+    <div className="w-full flex flex-col items-center justify-center px-0 sm:px-4 py-4 sm:py-10 gap-4">
+      <div className="max-w-md w-full flex justify-end">
+        <button
+          type="button"
+          onClick={() => setShowQrModal(true)}
+          className="inline-flex items-center space-x-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 rounded-xl shadow-sm text-xs font-bold transition-all"
+        >
+          <QrCode className="w-4 h-4 text-party-red" />
+          <span>Mã QR Trang</span>
+        </button>
+      </div>
       <div className="max-w-md w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
         {/* Banner đầu trang */}
         <div className="bg-gradient-to-br from-party-crimson via-party-red to-party-redDark p-5 sm:p-7 text-center text-white relative overflow-hidden">
@@ -429,6 +442,110 @@ export const SmartLogin: React.FC = () => {
 
         </div>
       </div>
+
+      {/* Modal Mã QR Cổng Thông Tin Trực Tuyến */}
+      {showQrModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-5 border border-slate-100">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-base font-black text-slate-900">
+                  Mã QR Cổng Thông Tin Trực Tuyến
+                </h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  Quét mã bằng Camera điện thoại hoặc Zalo để mở trang trên thiết bị di động
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowQrModal(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex justify-center">
+              <div className="p-5 bg-white rounded-2xl border-2 border-dashed border-red-200 shadow-inner">
+                <QRCodeSVG
+                  id="portal-qr-svg"
+                  value={window.location.origin}
+                  size={200}
+                  level="H"
+                  fgColor="#0f172a"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-slate-700">Đường dẫn trang web:</label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  readOnly
+                  value={window.location.origin}
+                  className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(window.location.origin);
+                    setCopiedUrl(true);
+                    setTimeout(() => setCopiedUrl(false), 2000);
+                  }}
+                  className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold flex items-center space-x-1 shrink-0"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>{copiedUrl ? 'Đã chép' : 'Sao chép'}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="p-3 bg-red-50/70 border border-red-100 rounded-2xl text-xs text-slate-600 leading-relaxed">
+              ✨ <strong>Hiệu lực vĩnh viễn:</strong> Đồng chí có thể tải hình ảnh này để in ấn, trình chiếu hoặc chia sẻ cho các cán bộ, đảng viên cùng tham gia.
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowQrModal(false)}
+                className="px-4 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl"
+              >
+                Đóng
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const svg = document.getElementById('portal-qr-svg');
+                  if (!svg) return;
+                  const svgData = new XMLSerializer().serializeToString(svg);
+                  const canvas = document.createElement('canvas');
+                  canvas.width = 480;
+                  canvas.height = 480;
+                  const ctx = canvas.getContext('2d');
+                  const img = new Image();
+                  img.onload = () => {
+                    if (ctx) {
+                      ctx.fillStyle = '#ffffff';
+                      ctx.fillRect(0, 0, 480, 480);
+                      ctx.drawImage(img, 40, 40, 400, 400);
+                      const a = document.createElement('a');
+                      a.download = 'ma-qr-cong-thong-tin.png';
+                      a.href = canvas.toDataURL('image/png');
+                      a.click();
+                    }
+                  };
+                  img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+                }}
+                className="px-4 py-2 text-xs font-bold text-white bg-party-red hover:bg-party-redDark rounded-xl flex items-center space-x-1.5 shadow-sm"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Tải ảnh QR (PNG)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
