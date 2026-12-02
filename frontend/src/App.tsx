@@ -231,7 +231,7 @@ export const App: React.FC = () => {
         {currentTab === 'certificate' && (
           <Certificate
             result={lastSubmission}
-            onBackToLearning={handleBackToHome}
+            onBackToLearning={() => setCurrentTab('exams')}
           />
         )}
 

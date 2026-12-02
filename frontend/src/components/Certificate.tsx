@@ -52,7 +52,15 @@ export const Certificate: React.FC<CertificateProps> = ({ result, onBackToLearni
     }
   }, [isPassed, examStats]);
 
-  if (examStats && examStats.total > 1 && examStats.passed < examStats.total) {
+  if (examStats === null) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center text-xs text-slate-500">
+        Đang kiểm tra điều kiện cấp Giấy Chứng Nhận...
+      </div>
+    );
+  }
+
+  if (examStats.total > 1 && examStats.passed < examStats.total) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-10">
         <div className="bg-white rounded-3xl shadow-xl border border-slate-200 p-6 sm:p-8 text-center space-y-4">
