@@ -1415,7 +1415,8 @@ export const AdminDashboard: React.FC = () => {
                     <th className="py-3 px-3">Bài kiểm tra</th>
                     <th className="py-3 px-3">Điểm số</th>
                     <th className="py-3 px-3">Trạng thái</th>
-                    <th className="py-3 px-3 text-right">Thời gian nộp</th>
+                    <th className="py-3 px-3">Thời gian hoàn thành</th>
+                    <th className="py-3 px-3 text-right">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -1436,8 +1437,32 @@ export const AdminDashboard: React.FC = () => {
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-3 text-right text-slate-500 whitespace-nowrap">
-                        {s.submitted_at ? new Date(s.submitted_at).toLocaleString('vi-VN') : ''}
+                      <td className="py-3 px-3 text-slate-600 whitespace-nowrap">
+                        {s.submitted_at ? new Date(s.submitted_at).toLocaleString('vi-VN') : '—'}
+                      </td>
+                      <td className="py-3 px-3 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const ok = await showConfirm(
+                              'Xóa kết quả thi',
+                              `Bạn có chắc chắn muốn xóa kết quả thi của "${s.full_name}"?`,
+                              'danger',
+                              'Xóa'
+                            );
+                            if (!ok) return;
+                            try {
+                              await api.deleteAdminSubmission(s.id);
+                              setSubmissions((prev) => prev.filter((item) => item.id !== s.id));
+                            } catch (err: any) {
+                              await showAlert('Lỗi', err.message || 'Không thể xóa kết quả thi.', 'error');
+                            }
+                          }}
+                          className="inline-flex items-center space-x-1 px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-[11px] font-bold transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Xóa</span>
+                        </button>
                       </td>
                     </tr>
                   ))}

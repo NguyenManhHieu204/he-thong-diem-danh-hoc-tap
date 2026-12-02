@@ -1041,6 +1041,7 @@ pub fn admin_routes() -> Router<AppState> {
     Router::new()
         .route("/api/admin/dashboard-stats", get(dashboard_stats))
         .route("/api/admin/submissions", get(list_submissions))
+        .route("/api/admin/submissions/:sub_id", axum::routing::delete(admin_delete_submission))
         .route("/api/admin/audit-logs", get(list_audit_logs))
         .route("/api/admin/users", get(list_users).post(admin_create_user))
         .route("/api/admin/users/:user_id/unlock", post(unlock_user))
@@ -1794,6 +1795,25 @@ async fn list_submissions(
     let _claims = extract_admin(&headers, &state).await?;
     let store = state.store.read().await;
     Ok(Json(store.submissions.clone()))
+}
+
+async fn admin_delete_submission(
+    State(state): State<AppState>,
+    Path(sub_id): Path<String>,
+    headers: HeaderMap,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
+    let _claims = extract_admin(&headers, &state).await?;
+    {
+        let mut store = state.store.write().await;
+        store.submissions.retain(|s| s.id != sub_id);
+    }
+    if let Some(db) = &state.db {
+        let _ = db
+            .collection::<mongodb::bson::Document>("submissions")
+            .delete_one(mongodb::bson::doc! { "id": &sub_id })
+            .await;
+    }
+    Ok(Json(json!({"message": "Đã xóa kết quả thi thành công!"})))
 }
 
 async fn list_audit_logs(

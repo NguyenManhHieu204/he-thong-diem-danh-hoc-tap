@@ -191,6 +191,10 @@ export const api = {
     return request<any[]>('/api/admin/submissions');
   },
 
+  async deleteAdminSubmission(subId: string): Promise<any> {
+    return request<any>(`/api/admin/submissions/${subId}`, { method: 'DELETE' });
+  },
+
   async getAdminUsers(): Promise<any[]> {
     return request('/api/admin/users', { method: 'GET' });
   },
