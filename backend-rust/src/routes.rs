@@ -1734,6 +1734,9 @@ async fn admin_update_lecture(
         if let Some(lect) = req.lecturer {
             lec.lecturer = lect;
         }
+        if let Some(res_num) = req.resolution_number {
+            lec.resolution_number = res_num;
+        }
         let updated = lec.clone();
 
         if let Some(ref db) = state.mongo_db {
@@ -1746,6 +1749,7 @@ async fn admin_update_lecture(
             let u_desc = updated.description.clone();
             let u_kp = updated.key_points.clone();
             let u_lect = updated.lecturer.clone();
+            let u_res = updated.resolution_number.clone();
             tokio::spawn(async move {
                 let _ = db_clone
                     .collection::<crate::models::LectureDoc>("lectures")
@@ -1759,7 +1763,8 @@ async fn admin_update_lecture(
                                 "video_url": u_url,
                                 "description": u_desc,
                                 "key_points": u_kp,
-                                "lecturer": u_lect
+                                "lecturer": u_lect,
+                                "resolution_number": u_res
                             }
                         },
                         None,
